@@ -148,4 +148,17 @@ class User {
         // Execute the query
         return $query->execute();
     }
+
+    // Count all users
+    public function countUsers() {
+
+        $query = $this->dbCon->prepare(
+            "SELECT COUNT(*) FROM user"
+        );
+
+        $query->execute();
+
+        return $query->fetchColumn();
+    }
+
 }

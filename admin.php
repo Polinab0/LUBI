@@ -19,6 +19,7 @@ if (!isset($_SESSION['userType']) || $_SESSION['userType'] !== 'admin') {
 // Include database and classes
 require_once 'dbcon.php';
 require_once 'classes/Post.php';
+require_once 'classes/User.php';
 require_once 'classes/Course.php';
 
 // Connect to database
@@ -27,6 +28,7 @@ $dbCon = $database->connect();
 
 // Create objects
 $postObject = new Post($dbCon);
+$userObject = new User($dbCon);
 $courseObject = new Course($dbCon);
 
 $courses = $courseObject->getAllCourses();
