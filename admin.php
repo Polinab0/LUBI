@@ -29,20 +29,7 @@ $dbCon = $database->connect();
 $postObject = new Post($dbCon);
 $courseObject = new Course($dbCon);
 
-// Check if the course table exists locally
-$query = $dbCon->prepare(
-    "SHOW TABLES LIKE 'course'"
-);
-$query->execute();
-
-$courseTableExists = (bool) $query->fetchColumn();
-
-// Load courses only if the table exists
-$courses = [];
-
-if ($courseTableExists) {
-    $courses = $courseObject->getAllCourses();
-}
+$courses = $courseObject->getAllCourses();
 
 // Handle admin actions
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -75,10 +62,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // Delete a course
     if (isset($_POST['deleteCourse'])) {
-
-        if (!$courseTableExists) {
-            die("Course management is not available locally yet.");
-        }
 
         $courseID = filter_input(
             INPUT_POST,
@@ -476,14 +459,6 @@ function adminText($value) {
                 Manage <span class="serif">Courses.</span>
             </h2>
 
-            <?php if (!$courseTableExists): ?>
-
-                <p>
-                    Courses are not available in the local database yet.
-                </p>
-
-            <?php else: ?>
-
                 <div class="admin-table-wrapper">
 
                     <table class="admin-table">
@@ -574,8 +549,6 @@ function adminText($value) {
                     </table>
 
                 </div>
-
-            <?php endif; ?>
 
         </section>
 
