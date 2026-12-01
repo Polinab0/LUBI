@@ -137,18 +137,10 @@ $totalPosts = count(
 $totalCourses = count($courses);
 
 // Count users
-$query = $dbCon->prepare("SELECT COUNT(*) FROM user");
-$query->execute();
-$totalUsers = $query->fetchColumn();
+$totalUsers = $userObject->countUsers();
 
 // Get all users
-$query = $dbCon->prepare(
-    "SELECT userID, userType, username, email, city, isBlocked
-     FROM user"
-);
-
-$query->execute();
-$users = $query->fetchAll(PDO::FETCH_ASSOC);
+$users = $userObject->getAllUsers();
 
 // Escape output safely
 function adminText($value) {

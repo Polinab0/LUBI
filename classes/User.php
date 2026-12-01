@@ -161,4 +161,18 @@ class User {
         return $query->fetchColumn();
     }
 
+    // Get all users
+    public function getAllUsers() {
+
+        $query = $this->dbCon->prepare(
+            "SELECT userID, userType, username, email, city, isBlocked
+             FROM user"
+        );
+
+
+    $query->execute();
+
+    return $query->fetchAll(PDO::FETCH_ASSOC);
+}
+
 }
