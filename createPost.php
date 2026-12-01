@@ -1,3 +1,4 @@
+
 <?php
 
 // Include the session functions
@@ -26,11 +27,15 @@ $categoryQuery = $dbCon->prepare(
     "SELECT * FROM category"
 );
 
-// Execute the query
 $categoryQuery->execute();
 
-// Get all categories
 $categories = $categoryQuery->fetchAll(PDO::FETCH_ASSOC);
+
+// Generate a one-time submission token when opening the form.
+// This is separate from the CSRF token.
+if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+    $_SESSION['post_submission_token'] = bin2hex(random_bytes(32));
+}
 
 // Check if the form was submitted
 if (isset($_POST['submit'])) {
@@ -51,6 +56,19 @@ if (isset($_POST['submit'])) {
         die("Invalid CSRF token.");
     }
 
+    // Check the one-time submission token
+    $submittedToken = $_POST['post_submission_token'] ?? '';
+    $savedToken = $_SESSION['post_submission_token'] ?? '';
+
+    if (
+        !is_string($submittedToken) ||
+        !is_string($savedToken) ||
+        $savedToken === '' ||
+        !hash_equals($savedToken, $submittedToken)
+    ) {
+        die("Invalid or already used post submission token.");
+    }
+
     // Get form values
     $categoryID = filter_input(
         INPUT_POST,
@@ -58,7 +76,7 @@ if (isset($_POST['submit'])) {
         FILTER_VALIDATE_INT
     );
 
-    $caption = trim($_POST['caption']);
+    $caption = trim($_POST['caption'] ?? '');
 
     // Check if category ID is valid
     if ($categoryID === false || $categoryID === null) {
@@ -91,22 +109,20 @@ if (isset($_POST['submit'])) {
             $_FILES['image']['error'] == 0
         ) {
 
-            // Get the uploaded file information
-            $fileName = $_FILES['image']['name'];
+            // Get uploaded file information
             $tempName = $_FILES['image']['tmp_name'];
 
-            // Get the uploaded file size
+            // Get uploaded file size
             $fileSize = $_FILES['image']['size'];
 
             // Maximum file size: 5 MB
             $maxFileSize = 5 * 1024 * 1024;
 
-            // Check file size
             if ($fileSize > $maxFileSize) {
                 throw new Exception("Image file is too large.");
             }
 
-            // Check the real MIME type of the file
+            // Check the real MIME type
             $fileInfo = finfo_open(FILEINFO_MIME_TYPE);
             $realFileType = finfo_file($fileInfo, $tempName);
             finfo_close($fileInfo);
@@ -118,7 +134,6 @@ if (isset($_POST['submit'])) {
                 'image/webp' => 'webp'
             ];
 
-            // Check file type
             if (!isset($allowedTypes[$realFileType])) {
                 throw new Exception(
                     "Only JPEG, PNG and WebP images are allowed."
@@ -128,7 +143,6 @@ if (isset($_POST['submit'])) {
             // Get image dimensions
             $imageInfo = getimagesize($tempName);
 
-            // Check if the uploaded file is a valid image
             if ($imageInfo === false) {
                 throw new Exception(
                     "Uploaded file is not a valid image."
@@ -142,7 +156,6 @@ if (isset($_POST['submit'])) {
             $maxWidth = 4200;
             $maxHeight = 4200;
 
-            // Check image dimensions
             if (
                 $imageWidth > $maxWidth ||
                 $imageHeight > $maxHeight
@@ -152,17 +165,17 @@ if (isset($_POST['submit'])) {
                 );
             }
 
-            // Create a unique file name
+            // Create a unique filename
             $newFileName = bin2hex(random_bytes(16))
                 . "." . $allowedTypes[$realFileType];
 
             // Create the upload path
             $uploadPath = "uploads/" . $newFileName;
 
-            // Move the uploaded file to the uploads folder
+            // Move the uploaded file
             if (move_uploaded_file($tempName, $uploadPath)) {
 
-                // Save the media information in the database
+                // Save media information in the database
                 $postObject->addMedia(
                     $postID,
                     $uploadPath,
@@ -172,9 +185,13 @@ if (isset($_POST['submit'])) {
                 // Save the transaction
                 $dbCon->commit();
 
+                // Invalidate the one-time token after success
+                unset($_SESSION['post_submission_token']);
+
                 // Save the time of the last created post
                 $_SESSION['last_post_time'] = time();
 
+                // Redirect to the created post
                 header("Location: post.php?postID=" . $postID);
                 exit();
 
@@ -495,11 +512,18 @@ function createPostText($value) {
                 enctype="multipart/form-data"
             >
 
-                <!-- CSRF protection -->
+                <!-- Existing CSRF protection -->
                 <input
                     type="hidden"
                     name="csrf_token"
                     value="<?php echo createPostText(csrf_token()); ?>"
+                >
+
+                <!-- New one-time post submission token -->
+                <input
+                    type="hidden"
+                    name="post_submission_token"
+                    value="<?php echo createPostText($_SESSION['post_submission_token'] ?? ''); ?>"
                 >
 
                 <!-- Category -->
