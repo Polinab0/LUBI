@@ -175,4 +175,32 @@ class User {
     return $query->fetchAll(PDO::FETCH_ASSOC);
 }
 
+// Update blocked status
+public function setBlockedStatus(
+    $userID,
+    $isBlocked
+) {
+
+    $query = $this->dbCon->prepare(
+        "UPDATE user
+         SET isBlocked = :isBlocked
+         WHERE userID = :userID
+         AND userType != 'admin'"
+    );
+
+    $query->bindValue(
+        ':isBlocked',
+        $isBlocked,
+        PDO::PARAM_INT
+    );
+
+    $query->bindValue(
+        ':userID',
+        $userID,
+        PDO::PARAM_INT
+    );
+
+    return $query->execute();
+}
+
 }
