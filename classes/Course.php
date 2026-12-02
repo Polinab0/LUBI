@@ -170,6 +170,34 @@ public function isUserEnrolled($userID, $courseID) {
     return $query->fetchAll(PDO::FETCH_ASSOC);
 }
 
+// Get courses created by a professional
+public function getCoursesByProfessional($professionalID) {
+
+    $query = $this->dbCon->prepare(
+        "SELECT
+            course.courseID,
+            course.title,
+            course.description,
+            course.createdAt,
+            category.name AS categoryName
+        FROM course
+        INNER JOIN category
+            ON course.categoryID = category.categoryID
+        WHERE course.professionalID = :professionalID
+        ORDER BY course.createdAt DESC"
+    );
+
+    $query->bindValue(
+        ':professionalID',
+        $professionalID,
+        PDO::PARAM_INT
+    );
+
+    $query->execute();
+
+    return $query->fetchAll(PDO::FETCH_ASSOC);
+}
+
 // Remove a user from a course
 public function unenrollUser($userID, $courseID) {
 
@@ -244,6 +272,26 @@ public function updateCourse(
         ':categoryID' => $categoryID,
         ':courseID' => $courseID
     ]);
+}
+
+// Count enrolled learners
+public function getEnrollmentCount($courseID) {
+
+    $query = $this->dbCon->prepare(
+        "SELECT COUNT(*)
+         FROM course_enrollment
+         WHERE courseID = :courseID"
+    );
+
+    $query->bindValue(
+        ':courseID',
+        $courseID,
+        PDO::PARAM_INT
+    );
+
+    $query->execute();
+
+    return $query->fetchColumn();
 }
 
 }

@@ -98,27 +98,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $isBlocked = isset($_POST['blockUser']) ? 1 : 0;
 
-        // Only regular users can be blocked
-        $query = $dbCon->prepare(
-            "UPDATE user
-             SET isBlocked = :isBlocked
-             WHERE userID = :userID
-             AND userType != 'admin'"
-        );
-
-        $query->bindValue(
-            ':isBlocked',
-            $isBlocked,
-            PDO::PARAM_INT
-        );
-
-        $query->bindValue(
-            ':userID',
-            $userID,
-            PDO::PARAM_INT
-        );
-
-        $query->execute();
+        $userObject->setBlockedStatus($userID, $isBlocked);
     }
 
     header("Location: admin.php");

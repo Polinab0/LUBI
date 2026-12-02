@@ -17,7 +17,11 @@ $courseObject = new Course($dbCon);
 $userID = $_SESSION['userID'];
 
 // Get courses for this user
-$courses = $courseObject->getCoursesByUser($userID);
+if ($_SESSION['userType'] === 'professional') {
+    $courses = $courseObject->getCoursesByProfessional($userID);
+} else {
+    $courses = $courseObject->getCoursesByUser($userID);
+}
 
 // Escape text safely
 function myCourseText($value) {
