@@ -34,6 +34,8 @@ if (!$course) {
     http_response_code(404);
 }
 
+$enrollmentCount = $courseObject->getEnrollmentCount($courseID);
+
 // Get logged in user
 $userID = $_SESSION['userID'];
 
@@ -217,6 +219,11 @@ function courseText($value) {
                     <span>
                         <strong>Created:</strong>
                         <?php echo courseText($course['createdAt']); ?>
+                    </span>
+
+                    <span>
+                        <strong>Enrolled:</strong>
+                        <?php echo (int) $enrollmentCount; ?> learners
                     </span>
 
                 </div>

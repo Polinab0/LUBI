@@ -274,4 +274,24 @@ public function updateCourse(
     ]);
 }
 
+// Count enrolled learners
+public function getEnrollmentCount($courseID) {
+
+    $query = $this->dbCon->prepare(
+        "SELECT COUNT(*)
+         FROM course_enrollment
+         WHERE courseID = :courseID"
+    );
+
+    $query->bindValue(
+        ':courseID',
+        $courseID,
+        PDO::PARAM_INT
+    );
+
+    $query->execute();
+
+    return $query->fetchColumn();
+}
+
 }
