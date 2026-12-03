@@ -10,6 +10,7 @@ class Comment {
         $this->dbCon = $dbCon;
     }
 
+    // Add a comment
     public function addComment($userID, $postID, $text) {
 
         $query = $this->dbCon->prepare(
@@ -125,7 +126,6 @@ class Comment {
 
         $text = trim($text);
 
-        // Do not allow empty comments
         if ($text === '' || mb_strlen($text) > 1000) {
             return false;
         }
@@ -138,11 +138,38 @@ class Comment {
         );
 
         $query->bindValue(':text', $text);
+
         $query->bindValue(
             ':commentID',
             $commentID,
             PDO::PARAM_INT
         );
+
+        $query->bindValue(
+            ':userID',
+            $userID,
+            PDO::PARAM_INT
+        );
+
+        return $query->execute();
+    }
+
+    // NEW: Delete a comment
+    // Only the owner can delete their comment
+    public function deleteComment($commentID, $userID) {
+
+        $query = $this->dbCon->prepare(
+            "DELETE FROM comment
+            WHERE commentID = :commentID
+            AND userID = :userID"
+        );
+
+        $query->bindValue(
+            ':commentID',
+            $commentID,
+            PDO::PARAM_INT
+        );
+
         $query->bindValue(
             ':userID',
             $userID,

@@ -58,7 +58,7 @@ if (isset($_POST['like'])) {
     exit();
 }
 
-// Handle delete
+// Handle delete post
 if (isset($_POST['deletePost'])) {
 
     if (
@@ -115,8 +115,64 @@ if (isset($_POST['addComment'])) {
     exit();
 }
 
-// NEW: Handle editing a comment
+// Handle editing a comment
 if (isset($_POST['editComment'])) {
+
+    if (
+        !isset($_POST['csrf_token']) ||
+        !verify_csrf_token($_POST['csrf_token'])
+    ) {
+        die("Invalid CSRF token.");
+    }
+
+    if (!$post) {
+        die("Post not found.");
+    }
+
+    $commentID = filter_var(
+        $_POST['commentID'] ?? null,
+        FILTER_VALIDATE_INT
+    );
+
+    $commentText = trim($_POST['commentText'] ?? '');
+
+    if (!$commentID) {
+        die("Invalid comment.");
+    }
+
+    if ($commentText === '' || mb_strlen($commentText) > 1000) {
+        die("Comment must contain between 1 and 1000 characters.");
+    }
+
+    $comment = $commentObject->getCommentById($commentID);
+
+    if (
+        !$comment ||
+        (int) $comment['postID'] !== (int) $postID
+    ) {
+        die("Comment not found.");
+    }
+
+    if ((int) $comment['userID'] !== (int) $userID) {
+        die("You cannot edit this comment.");
+    }
+
+    $updated = $commentObject->updateComment(
+        $commentID,
+        $userID,
+        $commentText
+    );
+
+    if (!$updated) {
+        die("Could not update comment.");
+    }
+
+    header("Location: post.php?postID=" . $postID);
+    exit();
+}
+
+// NEW: Handle deleting a comment
+if (isset($_POST['deleteComment'])) {
 
     // Check CSRF token
     if (
@@ -130,27 +186,20 @@ if (isset($_POST['editComment'])) {
         die("Post not found.");
     }
 
-    // Get comment ID and updated text
+    // Validate comment ID
     $commentID = filter_var(
         $_POST['commentID'] ?? null,
         FILTER_VALIDATE_INT
     );
 
-    $commentText = trim($_POST['commentText'] ?? '');
-
-    // Validate comment ID
     if (!$commentID) {
         die("Invalid comment.");
     }
 
-    // Validate text
-    if ($commentText === '' || mb_strlen($commentText) > 1000) {
-        die("Comment must contain between 1 and 1000 characters.");
-    }
-
-    // Find the comment
+    // Get comment from database
     $comment = $commentObject->getCommentById($commentID);
 
+    // Make sure the comment belongs to this post
     if (
         !$comment ||
         (int) $comment['postID'] !== (int) $postID
@@ -158,20 +207,19 @@ if (isset($_POST['editComment'])) {
         die("Comment not found.");
     }
 
-    // Only the owner can edit their comment
+    // Only the owner can delete the comment
     if ((int) $comment['userID'] !== (int) $userID) {
-        die("You cannot edit this comment.");
+        die("You cannot delete this comment.");
     }
 
-    // Update comment in database
-    $updated = $commentObject->updateComment(
+    // Delete the comment
+    $deleted = $commentObject->deleteComment(
         $commentID,
-        $userID,
-        $commentText
+        $userID
     );
 
-    if (!$updated) {
-        die("Could not update comment.");
+    if (!$deleted) {
+        die("Could not delete comment.");
     }
 
     // Return to the post
@@ -439,7 +487,6 @@ function postText($value) {
             font-size: 14px;
         }
 
-        /* Edit comment form */
         .post-detail-edit-comment {
             margin-top: 15px;
         }
@@ -452,6 +499,10 @@ function postText($value) {
             border: 1px solid #d5d9ce;
             font: inherit;
             font-size: 14px;
+        }
+
+        .post-detail-delete-comment {
+            margin-top: 10px;
         }
 
         @media (max-width: 600px) {
@@ -614,7 +665,7 @@ function postText($value) {
 
                     <?php endif; ?>
 
-                    <!-- Delete -->
+                    <!-- Delete Post -->
                     <?php if (
                         (int) $post['userID'] === (int) $userID ||
                         ($_SESSION['userType'] ?? '') === 'admin'
@@ -707,11 +758,12 @@ function postText($value) {
                                 <?php echo nl2br(postText($comment['text'])); ?>
                             </p>
 
-                            <!-- NEW: Edit own comment -->
+                            <!-- Only the comment owner can edit or delete -->
                             <?php if (
                                 (int) $comment['userID'] === (int) $userID
                             ): ?>
 
+                                <!-- Edit Comment -->
                                 <form
                                     action="post.php?postID=<?php echo (int) $postID; ?>"
                                     method="post"
@@ -744,6 +796,36 @@ function postText($value) {
                                         class="post-detail-button"
                                     >
                                         Save Changes
+                                    </button>
+
+                                </form>
+
+                                <!-- NEW: Delete Comment -->
+                                <form
+                                    action="post.php?postID=<?php echo (int) $postID; ?>"
+                                    method="post"
+                                    class="post-detail-delete-comment"
+                                    onsubmit="return confirm('Are you sure you want to delete this comment?');"
+                                >
+
+                                    <input
+                                        type="hidden"
+                                        name="csrf_token"
+                                        value="<?php echo postText(csrf_token()); ?>"
+                                    >
+
+                                    <input
+                                        type="hidden"
+                                        name="commentID"
+                                        value="<?php echo (int) $comment['commentID']; ?>"
+                                    >
+
+                                    <button
+                                        type="submit"
+                                        name="deleteComment"
+                                        class="post-detail-button post-detail-button-danger"
+                                    >
+                                        Delete Comment
                                     </button>
 
                                 </form>
