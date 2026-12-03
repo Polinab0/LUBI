@@ -91,6 +91,9 @@ if (isset($_POST['submit'])) {
     // Get the logged in user ID from the session
     $userID = $_SESSION['userID'];
 
+    // Track only a file successfully uploaded by this request
+    $uploadedFilePath = null;
+
     try {
 
         // Start the transaction
@@ -175,12 +178,16 @@ if (isset($_POST['submit'])) {
             // Move the uploaded file
             if (move_uploaded_file($tempName, $uploadPath)) {
 
+                $uploadedFilePath = $uploadPath;
+
                 // Save media information in the database
-                $postObject->addMedia(
+                if (!$postObject->addMedia(
                     $postID,
                     $uploadPath,
                     $realFileType
-                );
+                )) {
+                    throw new Exception("Could not save image information.");
+                }
 
                 // Save the transaction
                 $dbCon->commit();
@@ -210,6 +217,11 @@ if (isset($_POST['submit'])) {
         // Undo database changes if something failed
         if ($dbCon->inTransaction()) {
             $dbCon->rollBack();
+        }
+
+        // Remove only the image uploaded by this failed request
+        if ($uploadedFilePath !== null && is_file($uploadedFilePath)) {
+            unlink($uploadedFilePath);
         }
 
         $message = $error->getMessage();
