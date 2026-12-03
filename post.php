@@ -1,3 +1,4 @@
+
 <?php
 
 // Include session functions
@@ -404,6 +405,7 @@ function postText($value) {
         <nav class="main-nav">
             <a href="index.php">Home</a>
             <a href="saved.php">Saved Posts</a>
+
             <?php if (
                 isset($_SESSION['userType']) &&
                 $_SESSION['userType'] === 'admin'
@@ -515,6 +517,18 @@ function postText($value) {
                         </button>
 
                     </form>
+
+                    <!-- Edit Post: only the owner can edit -->
+                    <?php if ((int) $post['userID'] === (int) $userID): ?>
+
+                        <a
+                            href="editPost.php?postID=<?php echo (int) $postID; ?>"
+                            class="post-detail-button"
+                        >
+                            Edit Post
+                        </a>
+
+                    <?php endif; ?>
 
                     <!-- Delete -->
                     <?php if (

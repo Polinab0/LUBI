@@ -278,5 +278,32 @@ public function deletePost($postID) {
     }
 }
 
+    // Update the caption of a post
+    // Only the owner can edit their post
+    public function updatePost($postID, $userID, $caption) {
+
+        // Check that the caption is not empty
+        $caption = trim($caption);
+
+        if ($caption === '') {
+            return false;
+        }
+
+        // Update only a post belonging to this user
+        $query = $this->dbCon->prepare(
+            "UPDATE post
+             SET caption = :caption
+             WHERE postID = :postID
+             AND userID = :userID"
+        );
+
+        $query->bindValue(':caption', $caption);
+        $query->bindValue(':postID', $postID, PDO::PARAM_INT);
+        $query->bindValue(':userID', $userID, PDO::PARAM_INT);
+
+        return $query->execute();
+    }
+
 
 }
+
