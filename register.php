@@ -1,3 +1,4 @@
+
 <?php
 
 // Include the database connection
@@ -62,6 +63,7 @@ if (isset($_POST['submit'])) {
         $userType = $_POST['userType'] ?? '';
         $username = trim($_POST['username'] ?? '');
         $password = $_POST['password'] ?? '';
+        $confirmPassword = $_POST['confirmPassword'] ?? '';
         $email = trim($_POST['email'] ?? '');
         $city = trim($_POST['city'] ?? '');
         $bio = trim($_POST['bio'] ?? '');
@@ -83,6 +85,9 @@ if (isset($_POST['submit'])) {
 
         } elseif (strlen($password) < 8) {
             $message = "Password must be at least 8 characters.";
+
+        } elseif ($password !== $confirmPassword) {
+            $message = "Passwords do not match.";
 
         } elseif (strlen($bio) > 500) {
             $message = "Bio cannot be longer than 500 characters.";
@@ -145,7 +150,7 @@ if (isset($_POST['submit'])) {
             </p>
 
             <?php if (!empty($message)): ?>
-                <p class="register-error">
+                <p class="register-error" role="alert">
                     <?php echo htmlspecialchars(
                         $message,
                         ENT_QUOTES,
@@ -246,6 +251,18 @@ if (isset($_POST['submit'])) {
                 <p class="register-hint">
                     Minimum 8 characters.
                 </p>
+
+                <!-- Confirm password -->
+                <label for="confirmPassword">Confirm Password</label>
+
+                <input
+                    type="password"
+                    name="confirmPassword"
+                    id="confirmPassword"
+                    minlength="8"
+                    autocomplete="new-password"
+                    required
+                >
 
                 <label for="city">City</label>
 
