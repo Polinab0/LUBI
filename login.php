@@ -1,3 +1,4 @@
+
 <?php
 
 // Include the database connection
@@ -18,6 +19,30 @@ $dbCon = $database->connect();
 // Create a User object
 $userObject = new User($dbCon);
 
+// Maximum failed login attempts
+$maxAttempts = 5;
+
+// Lockout time in seconds (5 minutes)
+$lockoutTime = 300;
+
+// Set initial login attempt values
+if (!isset($_SESSION['login_attempts'])) {
+    $_SESSION['login_attempts'] = 0;
+}
+
+if (!isset($_SESSION['login_lockout_until'])) {
+    $_SESSION['login_lockout_until'] = 0;
+}
+
+// Reset the attempts after the lockout expires
+if (
+    $_SESSION['login_lockout_until'] > 0 &&
+    time() >= $_SESSION['login_lockout_until']
+) {
+    $_SESSION['login_attempts'] = 0;
+    $_SESSION['login_lockout_until'] = 0;
+}
+
 // Check if the login form was submitted
 if (isset($_POST['submit'])) {
 
@@ -29,45 +54,73 @@ if (isset($_POST['submit'])) {
         die("Invalid CSRF token.");
     }
 
-    // Get the form values
-    $email = trim($_POST['email'] ?? '');
-    $password = $_POST['password'] ?? '';
+    // Check if login is temporarily blocked
+    if (time() < $_SESSION['login_lockout_until']) {
 
-    // Check if email is valid
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $message = "Email is not valid.";
+        $message = "Too many login attempts. Please try again in 5 minutes.";
+
     } else {
 
-        // Try to login the user
-        $foundUser = $userObject->login(
-            $email,
-            $password
-        );
+        // Get the form values
+        $email = trim($_POST['email'] ?? '');
+        $password = $_POST['password'] ?? '';
 
-        // Check if login was successful
-        if ($foundUser) {
+        // Check if email is valid
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
 
-            // Create a new session ID for security
-            session_regenerate_id(true);
-
-            // Clear old login information
-            unset(
-                $_SESSION['userID'],
-                $_SESSION['username'],
-                $_SESSION['userType']
-            );
-
-            // Save the correct user's information
-            $_SESSION['userID'] = $foundUser['userID'];
-            $_SESSION['username'] = $foundUser['username'];
-            $_SESSION['userType'] = $foundUser['userType'];
-
-            // Redirect to the front page
-            header("Location: index.php");
-            exit();
+            $message = "Email is not valid.";
 
         } else {
-            $message = "Wrong email or password.";
+
+            // Try to login the user
+            $foundUser = $userObject->login(
+                $email,
+                $password
+            );
+
+            // Check if login was successful
+            if ($foundUser) {
+
+                // Reset failed login attempts
+                $_SESSION['login_attempts'] = 0;
+                $_SESSION['login_lockout_until'] = 0;
+
+                // Create a new session ID for security
+                session_regenerate_id(true);
+
+                // Clear old login information
+                unset(
+                    $_SESSION['userID'],
+                    $_SESSION['username'],
+                    $_SESSION['userType']
+                );
+
+                // Save the correct user's information
+                $_SESSION['userID'] = $foundUser['userID'];
+                $_SESSION['username'] = $foundUser['username'];
+                $_SESSION['userType'] = $foundUser['userType'];
+
+                // Redirect to the front page
+                header("Location: index.php");
+                exit();
+
+            } else {
+
+                // Increase failed login attempts
+                $_SESSION['login_attempts']++;
+
+                // Block login after too many failed attempts
+                if ($_SESSION['login_attempts'] >= $maxAttempts) {
+
+                    $_SESSION['login_lockout_until'] = time() + $lockoutTime;
+
+                    $message = "Too many login attempts. Please try again in 5 minutes.";
+
+                } else {
+
+                    $message = "Wrong email or password.";
+                }
+            }
         }
     }
 }
