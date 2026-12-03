@@ -48,6 +48,10 @@ if (isset($_POST['like'])) {
         die("Invalid CSRF token.");
     }
 
+    if (!$post) {
+        die("Post not found.");
+    }
+
     $postObject->likePost($userID, $postID);
 
     header("Location: post.php?postID=" . $postID);
@@ -69,8 +73,8 @@ if (isset($_POST['deletePost'])) {
     }
 
     if (
-        $post['userID'] != $userID &&
-        $_SESSION['userType'] !== 'admin'
+        (int) $post['userID'] !== (int) $userID &&
+        ($_SESSION['userType'] ?? '') !== 'admin'
     ) {
         die("You are not allowed to delete this post.");
     }
@@ -81,7 +85,7 @@ if (isset($_POST['deletePost'])) {
     exit();
 }
 
-// Handle comment
+// Handle adding a comment
 if (isset($_POST['addComment'])) {
 
     if (
@@ -97,8 +101,8 @@ if (isset($_POST['addComment'])) {
 
     $commentText = trim($_POST['commentText'] ?? '');
 
-    if (empty($commentText)) {
-        die("Comment cannot be empty.");
+    if ($commentText === '' || mb_strlen($commentText) > 1000) {
+        die("Comment must contain between 1 and 1000 characters.");
     }
 
     $commentObject->addComment(
@@ -107,6 +111,70 @@ if (isset($_POST['addComment'])) {
         $commentText
     );
 
+    header("Location: post.php?postID=" . $postID);
+    exit();
+}
+
+// NEW: Handle editing a comment
+if (isset($_POST['editComment'])) {
+
+    // Check CSRF token
+    if (
+        !isset($_POST['csrf_token']) ||
+        !verify_csrf_token($_POST['csrf_token'])
+    ) {
+        die("Invalid CSRF token.");
+    }
+
+    if (!$post) {
+        die("Post not found.");
+    }
+
+    // Get comment ID and updated text
+    $commentID = filter_var(
+        $_POST['commentID'] ?? null,
+        FILTER_VALIDATE_INT
+    );
+
+    $commentText = trim($_POST['commentText'] ?? '');
+
+    // Validate comment ID
+    if (!$commentID) {
+        die("Invalid comment.");
+    }
+
+    // Validate text
+    if ($commentText === '' || mb_strlen($commentText) > 1000) {
+        die("Comment must contain between 1 and 1000 characters.");
+    }
+
+    // Find the comment
+    $comment = $commentObject->getCommentById($commentID);
+
+    if (
+        !$comment ||
+        (int) $comment['postID'] !== (int) $postID
+    ) {
+        die("Comment not found.");
+    }
+
+    // Only the owner can edit their comment
+    if ((int) $comment['userID'] !== (int) $userID) {
+        die("You cannot edit this comment.");
+    }
+
+    // Update comment in database
+    $updated = $commentObject->updateComment(
+        $commentID,
+        $userID,
+        $commentText
+    );
+
+    if (!$updated) {
+        die("Could not update comment.");
+    }
+
+    // Return to the post
     header("Location: post.php?postID=" . $postID);
     exit();
 }
@@ -269,6 +337,7 @@ function postText($value) {
             font-weight: 700;
             cursor: pointer;
             transition: background 0.2s;
+            text-decoration: none;
         }
 
         .post-detail-button:hover {
@@ -367,6 +436,21 @@ function postText($value) {
 
         .post-detail-empty {
             color: #767b70;
+            font-size: 14px;
+        }
+
+        /* Edit comment form */
+        .post-detail-edit-comment {
+            margin-top: 15px;
+        }
+
+        .post-detail-edit-comment input[type="text"] {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            margin-bottom: 10px;
+            border: 1px solid #d5d9ce;
+            font: inherit;
             font-size: 14px;
         }
 
@@ -532,8 +616,8 @@ function postText($value) {
 
                     <!-- Delete -->
                     <?php if (
-                        $post['userID'] == $userID ||
-                        $_SESSION['userType'] === 'admin'
+                        (int) $post['userID'] === (int) $userID ||
+                        ($_SESSION['userType'] ?? '') === 'admin'
                     ): ?>
 
                         <form
@@ -622,6 +706,49 @@ function postText($value) {
                             <p>
                                 <?php echo nl2br(postText($comment['text'])); ?>
                             </p>
+
+                            <!-- NEW: Edit own comment -->
+                            <?php if (
+                                (int) $comment['userID'] === (int) $userID
+                            ): ?>
+
+                                <form
+                                    action="post.php?postID=<?php echo (int) $postID; ?>"
+                                    method="post"
+                                    class="post-detail-edit-comment"
+                                >
+
+                                    <input
+                                        type="hidden"
+                                        name="csrf_token"
+                                        value="<?php echo postText(csrf_token()); ?>"
+                                    >
+
+                                    <input
+                                        type="hidden"
+                                        name="commentID"
+                                        value="<?php echo (int) $comment['commentID']; ?>"
+                                    >
+
+                                    <input
+                                        type="text"
+                                        name="commentText"
+                                        value="<?php echo postText($comment['text']); ?>"
+                                        maxlength="1000"
+                                        required
+                                    >
+
+                                    <button
+                                        type="submit"
+                                        name="editComment"
+                                        class="post-detail-button"
+                                    >
+                                        Save Changes
+                                    </button>
+
+                                </form>
+
+                            <?php endif; ?>
 
                         </div>
 

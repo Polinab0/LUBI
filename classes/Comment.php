@@ -1,3 +1,4 @@
+
 <?php
 
 class Comment {
@@ -9,13 +10,8 @@ class Comment {
         $this->dbCon = $dbCon;
     }
 
-    public function addComment(
-        $userID,
-        $postID,
-        $text
-    ) {
+    public function addComment($userID, $postID, $text) {
 
-        // Prepare the SQL query
         $query = $this->dbCon->prepare(
             "INSERT INTO comment
             (text, userID, postID)
@@ -27,17 +23,16 @@ class Comment {
         $query->bindParam(':userID', $userID);
         $query->bindParam(':postID', $postID);
 
-        // Execute the query
         return $query->execute();
     }
 
-
+    // Get all comments for one post
     public function getComments($postID) {
 
-        // Prepare the SQL query
         $query = $this->dbCon->prepare(
             "SELECT
                 comment.commentID,
+                comment.userID,
                 comment.text,
                 comment.createdAt,
                 user.username
@@ -49,12 +44,10 @@ class Comment {
         );
 
         $query->bindParam(':postID', $postID);
-
         $query->execute();
 
         return $query->fetchAll(PDO::FETCH_ASSOC);
     }
-
 
     // Get the number of comments for one post
     public function getCommentCount($postID) {
@@ -66,40 +59,97 @@ class Comment {
         );
 
         $query->bindParam(':postID', $postID);
-
         $query->execute();
 
         $result = $query->fetch(PDO::FETCH_ASSOC);
 
         return $result['commentCount'];
     }
-public function getLatestComments($limit = 5) {
 
-    // Prepare the SQL query
-    $query = $this->dbCon->prepare(
-        "SELECT
-            comment.commentID,
-            comment.text,
-            comment.createdAt,
-            comment.postID,
-            user.username
-        FROM comment
-        JOIN user
-            ON comment.userID = user.userID
-        ORDER BY comment.createdAt DESC
-        LIMIT :limit"
-    );
+    // Get the latest comments
+    public function getLatestComments($limit = 5) {
 
-    // Bind the limit as an integer
-    $query->bindValue(
-        ':limit',
-        $limit,
-        PDO::PARAM_INT
-    );
+        $query = $this->dbCon->prepare(
+            "SELECT
+                comment.commentID,
+                comment.text,
+                comment.createdAt,
+                comment.postID,
+                user.username
+            FROM comment
+            JOIN user
+                ON comment.userID = user.userID
+            ORDER BY comment.createdAt DESC
+            LIMIT :limit"
+        );
 
-    $query->execute();
+        $query->bindValue(
+            ':limit',
+            $limit,
+            PDO::PARAM_INT
+        );
 
-    return $query->fetchAll(PDO::FETCH_ASSOC);
-}
+        $query->execute();
+
+        return $query->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    // Get one comment by ID
+    public function getCommentById($commentID) {
+
+        $query = $this->dbCon->prepare(
+            "SELECT
+                commentID,
+                userID,
+                postID,
+                text,
+                createdAt
+            FROM comment
+            WHERE commentID = :commentID"
+        );
+
+        $query->bindValue(
+            ':commentID',
+            $commentID,
+            PDO::PARAM_INT
+        );
+
+        $query->execute();
+
+        return $query->fetch(PDO::FETCH_ASSOC);
+    }
+
+    // Edit a comment
+    // Only the owner can update their comment
+    public function updateComment($commentID, $userID, $text) {
+
+        $text = trim($text);
+
+        // Do not allow empty comments
+        if ($text === '' || mb_strlen($text) > 1000) {
+            return false;
+        }
+
+        $query = $this->dbCon->prepare(
+            "UPDATE comment
+            SET text = :text
+            WHERE commentID = :commentID
+            AND userID = :userID"
+        );
+
+        $query->bindValue(':text', $text);
+        $query->bindValue(
+            ':commentID',
+            $commentID,
+            PDO::PARAM_INT
+        );
+        $query->bindValue(
+            ':userID',
+            $userID,
+            PDO::PARAM_INT
+        );
+
+        return $query->execute();
+    }
 
 }
