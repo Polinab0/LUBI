@@ -27,8 +27,8 @@ class Comment {
         return $query->execute();
     }
 
-    // Get all comments for one post
-    public function getComments($postID) {
+    // Get comments with pagination
+    public function getComments($postID, $limit = 5, $offset = 0) {
 
         $query = $this->dbCon->prepare(
             "SELECT
@@ -41,10 +41,28 @@ class Comment {
             JOIN user
                 ON comment.userID = user.userID
             WHERE comment.postID = :postID
-            ORDER BY comment.createdAt DESC"
+            ORDER BY comment.createdAt DESC, comment.commentID DESC
+            LIMIT :limit OFFSET :offset"
         );
 
-        $query->bindParam(':postID', $postID);
+        $query->bindValue(
+            ':postID',
+            $postID,
+            PDO::PARAM_INT
+        );
+
+        $query->bindValue(
+            ':limit',
+            $limit,
+            PDO::PARAM_INT
+        );
+
+        $query->bindValue(
+            ':offset',
+            $offset,
+            PDO::PARAM_INT
+        );
+
         $query->execute();
 
         return $query->fetchAll(PDO::FETCH_ASSOC);
@@ -154,7 +172,7 @@ class Comment {
         return $query->execute();
     }
 
-    // NEW: Delete a comment
+    // Delete a comment
     // Only the owner can delete their comment
     public function deleteComment($commentID, $userID) {
 

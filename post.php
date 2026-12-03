@@ -171,10 +171,9 @@ if (isset($_POST['editComment'])) {
     exit();
 }
 
-// NEW: Handle deleting a comment
+// Handle deleting a comment
 if (isset($_POST['deleteComment'])) {
 
-    // Check CSRF token
     if (
         !isset($_POST['csrf_token']) ||
         !verify_csrf_token($_POST['csrf_token'])
@@ -186,7 +185,6 @@ if (isset($_POST['deleteComment'])) {
         die("Post not found.");
     }
 
-    // Validate comment ID
     $commentID = filter_var(
         $_POST['commentID'] ?? null,
         FILTER_VALIDATE_INT
@@ -196,10 +194,8 @@ if (isset($_POST['deleteComment'])) {
         die("Invalid comment.");
     }
 
-    // Get comment from database
     $comment = $commentObject->getCommentById($commentID);
 
-    // Make sure the comment belongs to this post
     if (
         !$comment ||
         (int) $comment['postID'] !== (int) $postID
@@ -207,12 +203,10 @@ if (isset($_POST['deleteComment'])) {
         die("Comment not found.");
     }
 
-    // Only the owner can delete the comment
     if ((int) $comment['userID'] !== (int) $userID) {
         die("You cannot delete this comment.");
     }
 
-    // Delete the comment
     $deleted = $commentObject->deleteComment(
         $commentID,
         $userID
@@ -222,7 +216,6 @@ if (isset($_POST['deleteComment'])) {
         die("Could not delete comment.");
     }
 
-    // Return to the post
     header("Location: post.php?postID=" . $postID);
     exit();
 }
@@ -241,10 +234,47 @@ $query->execute([
 
 $isSaved = $query->fetch(PDO::FETCH_ASSOC) !== false;
 
-// Get counts and comments
+// Get like count
 $likeCount = $postObject->getLikeCount($postID);
-$commentCount = $commentObject->getCommentCount($postID);
-$comments = $commentObject->getComments($postID);
+
+// NEW: Comment pagination
+$commentsPerPage = 5;
+
+// Get total number of comments
+$commentCount = (int) $commentObject->getCommentCount($postID);
+
+// Calculate total pages
+$totalPages = max(
+    1,
+    (int) ceil($commentCount / $commentsPerPage)
+);
+
+// Get requested page
+$currentPage = filter_input(
+    INPUT_GET,
+    'page',
+    FILTER_VALIDATE_INT
+);
+
+// Default to page 1
+if (!$currentPage || $currentPage < 1) {
+    $currentPage = 1;
+}
+
+// Prevent pages beyond the last page
+if ($currentPage > $totalPages) {
+    $currentPage = $totalPages;
+}
+
+// Calculate SQL offset
+$offset = ($currentPage - 1) * $commentsPerPage;
+
+// Get only five comments for the current page
+$comments = $commentObject->getComments(
+    $postID,
+    $commentsPerPage,
+    $offset
+);
 
 // Escape text safely
 function postText($value) {
@@ -505,6 +535,45 @@ function postText($value) {
             margin-top: 10px;
         }
 
+        /* NEW: Comment pagination */
+        .post-detail-pagination {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        .post-detail-pagination a,
+        .post-detail-pagination span {
+            display: inline-block;
+            padding: 10px 15px;
+            border: 1px solid #d6dbcb;
+            background: white;
+            color: #242820;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .post-detail-pagination a:hover {
+            background: #d8e1ca;
+        }
+
+        .post-detail-pagination .active {
+            background: #242720;
+            color: white;
+            border-color: #242720;
+        }
+
+        .post-detail-page-info {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 13px;
+            color: #6d7268;
+        }
+
         @media (max-width: 600px) {
             .post-detail-page {
                 margin-top: 40px;
@@ -700,7 +769,7 @@ function postText($value) {
             </article>
 
             <!-- Comments -->
-            <section class="post-detail-comments">
+            <section class="post-detail-comments" id="comments">
 
                 <h2>
                     Comments <em>(<?php echo (int) $commentCount; ?>)</em>
@@ -800,7 +869,7 @@ function postText($value) {
 
                                 </form>
 
-                                <!-- NEW: Delete Comment -->
+                                <!-- Delete Comment -->
                                 <form
                                     action="post.php?postID=<?php echo (int) $postID; ?>"
                                     method="post"
@@ -835,6 +904,60 @@ function postText($value) {
                         </div>
 
                     <?php endforeach; ?>
+
+                <?php endif; ?>
+
+                <!-- NEW: Pagination navigation -->
+                <?php if ($totalPages > 1): ?>
+
+                    <nav
+                        class="post-detail-pagination"
+                        aria-label="Comment pages"
+                    >
+
+                        <!-- Previous page -->
+                        <?php if ($currentPage > 1): ?>
+
+                            <a href="post.php?postID=<?php echo (int) $postID; ?>&amp;page=<?php echo $currentPage - 1; ?>#comments">
+                                Previous
+                            </a>
+
+                        <?php endif; ?>
+
+                        <!-- Page numbers -->
+                        <?php for ($page = 1; $page <= $totalPages; $page++): ?>
+
+                            <?php if ($page === $currentPage): ?>
+
+                                <span class="active" aria-current="page">
+                                    <?php echo $page; ?>
+                                </span>
+
+                            <?php else: ?>
+
+                                <a href="post.php?postID=<?php echo (int) $postID; ?>&amp;page=<?php echo $page; ?>#comments">
+                                    <?php echo $page; ?>
+                                </a>
+
+                            <?php endif; ?>
+
+                        <?php endfor; ?>
+
+                        <!-- Next page -->
+                        <?php if ($currentPage < $totalPages): ?>
+
+                            <a href="post.php?postID=<?php echo (int) $postID; ?>&amp;page=<?php echo $currentPage + 1; ?>#comments">
+                                Next
+                            </a>
+
+                        <?php endif; ?>
+
+                    </nav>
+
+                    <p class="post-detail-page-info">
+                        Page <?php echo $currentPage; ?>
+                        of <?php echo $totalPages; ?>
+                    </p>
 
                 <?php endif; ?>
 
