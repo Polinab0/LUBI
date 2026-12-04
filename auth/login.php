@@ -1,18 +1,14 @@
 <?php
 
 // Include the database connection
-require_once "dbcon.php";
-
-// Include the User class
-require_once "classes/User.php";
-
-// Include the session functions
-require_once "includes/session.php";
+require_once "../dbcon.php";
+require_once "../classes/User.php";
+require_once "../includes/session.php";
 
 // Create the Database object
 $database = new Database();
 
-// Create the PDO connection
+
 $dbCon = $database->connect();
 
 // Create a User object
@@ -29,16 +25,13 @@ if (isset($_POST['submit'])) {
         die("Invalid CSRF token.");
     }
 
-    // Get the form values
     $email = trim($_POST['email'] ?? '');
     $password = $_POST['password'] ?? '';
 
-    // Check if email is valid
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $message = "Email is not valid.";
     } else {
 
-        // Try to login the user
         $foundUser = $userObject->login(
             $email,
             $password
@@ -47,7 +40,6 @@ if (isset($_POST['submit'])) {
         // Check if login was successful
         if ($foundUser) {
 
-            // Create a new session ID for security
             session_regenerate_id(true);
 
             // Clear old login information
@@ -63,7 +55,7 @@ if (isset($_POST['submit'])) {
             $_SESSION['userType'] = $foundUser['userType'];
 
             // Redirect to the front page
-            header("Location: index.php");
+            header("Location: ../index.php");
             exit();
 
         } else {
@@ -83,7 +75,7 @@ if (isset($_POST['submit'])) {
 
     <title>LUBI - Login</title>
 
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="../css/style.css">
 </head>
 
 <body class="login-page">
@@ -93,7 +85,7 @@ if (isset($_POST['submit'])) {
         <div class="login-card">
 
             <div class="login-header">
-                <a href="index.php" class="login-logo">LUBI.</a>
+                <a href="../index.php" class="login-logo">LUBI.</a>
 
                 <p class="login-tagline">
                     Create. Learn. Grow. In Beauty.
@@ -163,7 +155,7 @@ if (isset($_POST['submit'])) {
                 <a href="register.php">Sign Up</a>
             </p>
 
-            <a href="index.php" class="login-back">
+            <a href="../index.php" class="login-back">
                 Back to Home
             </a>
 

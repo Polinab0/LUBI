@@ -155,7 +155,7 @@ function profileText($value) {
                     Edit Profile
                 </a>
 
-                <a href="myCourses.php" class="profile-button-secondary">
+                <a href="courses/myCourses.php" class="profile-button-secondary">
                     My Courses
                 </a>
 

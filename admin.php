@@ -5,7 +5,7 @@ require_once 'includes/session.php';
 
 // Check if the user is logged in
 if (!isset($_SESSION['userID'])) {
-    header("Location: login.php");
+    header("Location: auth/login.php");
     exit();
 }
 
@@ -165,7 +165,7 @@ function adminText($value) {
         </nav>
 
         <div class="header-right">
-            <a href="logout.php" class="button-dark">
+            <a href="auth/logout.php" class="button-dark">
                 Logout
             </a>
         </div>
@@ -533,7 +533,7 @@ function adminText($value) {
                 Back to Home
             </a>
 
-            <a href="logout.php">
+            <a href="auth/logout.php">
                 Logout
             </a>
 

@@ -304,7 +304,7 @@ function editProfileText($value) {
         </nav>
 
         <div class="header-right">
-            <a href="logout.php" class="button-dark">
+            <a href="auth/logout.php" class="button-dark">
                 Logout
             </a>
         </div>

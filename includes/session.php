@@ -1,9 +1,7 @@
 <?php
 
-// Start the PHP session
 session_start();
 
-// Check if the user is logged in
 function logged_in() {
 
     return isset($_SESSION['userID']);
@@ -14,10 +12,17 @@ function confirm_logged_in() {
 
     if (!logged_in()) {
 
-        header("Location: login.php");
+        $projectRoot = str_replace(
+            $_SERVER['DOCUMENT_ROOT'],
+            '',
+            dirname(__DIR__)
+        );
+
+        header("Location: " . $projectRoot . "/auth/login.php");
         exit();
     }
 }
+
 // Create a CSRF token
 function csrf_token() {
 

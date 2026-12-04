@@ -245,7 +245,7 @@ $courses = $courseObject->getAllCourses();
             <?php } ?>
         </div>
 
-        <a href="logout.php" class="logout-btn">
+        <a href="../auth/logout.php" class="logout-btn">
             Logout
         </a>
 
