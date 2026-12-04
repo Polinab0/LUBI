@@ -2,13 +2,13 @@
 <?php
 
 // Include the database connection
-require_once "dbcon.php";
+require_once "../dbcon.php";
 
 // Include the session functions
-require_once "includes/session.php";
+require_once "../includes/session.php";
 
 // Include the User class
-require_once "classes/User.php";
+require_once "../classes/User.php";
 
 // Create the Database object
 $database = new Database();
@@ -127,7 +127,7 @@ if (isset($_POST['submit'])) {
 
     <title>LUBI - Sign Up</title>
 
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="../css/style.css">
 
 </head>
 
@@ -137,7 +137,7 @@ if (isset($_POST['submit'])) {
 
         <section class="register-card">
 
-            <a href="index.php" class="register-logo">LUBI.</a>
+            <a href="../index.php" class="register-logo">LUBI.</a>
 
             <p class="register-tagline">
                 Create. Learn. Grow. In Beauty.
@@ -302,7 +302,7 @@ if (isset($_POST['submit'])) {
                 <a href="login.php">Log In</a>
             </p>
 
-            <a href="index.php" class="register-back">
+            <a href="../index.php" class="register-back">
                 Back to Home
             </a>
 

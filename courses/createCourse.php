@@ -1,41 +1,26 @@
 <?php
 
-require_once "includes/session.php";
+// Include session functions
+require_once "../includes/session.php";
+
+// Check if user is logged in
 confirm_logged_in();
 
-require_once "dbcon.php";
-require_once "classes/Course.php";
+// Include database and Course class
+require_once "../dbcon.php";
+require_once "../classes/Course.php";
 
 // Connect to database
 $database = new Database();
 $dbCon = $database->connect();
 
+// Create Course object
 $courseObject = new Course($dbCon);
 
-// Get course ID
-$courseID = filter_input(
-    INPUT_GET,
-    'courseID',
-    FILTER_VALIDATE_INT
-);
-
-if (!$courseID) {
-    header("Location: courses.php");
-    exit();
-}
-
-// Get course
-$course = $courseObject->getCourseById($courseID);
-
-if (!$course) {
-    header("Location: courses.php");
-    exit();
-}
-
-// Only course owner or admin can edit
+// Only professionals and admins can create courses
 if (
-    $course['professionalID'] != $_SESSION['userID']
-    && $_SESSION['userType'] !== 'admin'
+    $_SESSION['userType'] !== 'professional' &&
+    $_SESSION['userType'] !== 'admin'
 ) {
     die("Access denied.");
 }
@@ -50,13 +35,13 @@ $categoryQuery = $dbCon->prepare(
 $categoryQuery->execute();
 $categories = $categoryQuery->fetchAll(PDO::FETCH_ASSOC);
 
-// Update course
-if (isset($_POST['updateCourse'])) {
+// Handle course creation
+if (isset($_POST['submit'])) {
 
     // Check CSRF token
     if (
-        !isset($_POST['csrf_token'])
-        || !verify_csrf_token($_POST['csrf_token'])
+        !isset($_POST['csrf_token']) ||
+        !verify_csrf_token($_POST['csrf_token'])
     ) {
         die("Invalid CSRF token.");
     }
@@ -90,7 +75,7 @@ if (isset($_POST['updateCourse'])) {
         die("Invalid category.");
     }
 
-    // Check category exists
+    // Check that category exists
     $categoryCheck = $dbCon->prepare(
         "SELECT categoryID
          FROM category
@@ -105,21 +90,24 @@ if (isset($_POST['updateCourse'])) {
         die("Category does not exist.");
     }
 
-    // Update course in database
-    $courseObject->updateCourse(
-        $courseID,
+    // Logged in user becomes course owner
+    $professionalID = $_SESSION['userID'];
+
+    // Create course
+    $courseID = $courseObject->createCourse(
         $title,
         $description,
+        $professionalID,
         $categoryID
     );
 
-    // Redirect to course details
+    // Redirect to course page
     header("Location: course.php?courseID=" . $courseID);
     exit();
 }
 
 // Escape text safely
-function editCourseText($value) {
+function createCourseText($value) {
     return htmlspecialchars(
         (string) ($value ?? ''),
         ENT_QUOTES,
@@ -136,9 +124,9 @@ function editCourseText($value) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>LUBI — Edit Course</title>
+    <title>LUBI — Create Course</title>
 
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="../css/style.css">
 
     <link
         href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
@@ -146,13 +134,13 @@ function editCourseText($value) {
     >
 
     <style>
-        .edit-course-page {
+        .create-course-page {
             max-width: 850px;
             margin: 70px auto 110px;
             padding: 0 24px;
         }
 
-        .edit-course-back {
+        .create-course-back {
             display: inline-block;
             margin-bottom: 35px;
             color: #51564b;
@@ -161,49 +149,49 @@ function editCourseText($value) {
             font-weight: 600;
         }
 
-        .edit-course-back:hover {
+        .create-course-back:hover {
             text-decoration: underline;
         }
 
-        .edit-course-heading {
+        .create-course-heading {
             margin-bottom: 35px;
         }
 
-        .edit-course-heading h1 {
+        .create-course-heading h1 {
             font-size: clamp(38px, 6vw, 60px);
             line-height: 1.15;
             margin: 12px 0;
             color: #22251f;
         }
 
-        .edit-course-heading h1 em {
+        .create-course-heading h1 em {
             font-family: Georgia, serif;
             font-weight: 400;
         }
 
-        .edit-course-heading p {
+        .create-course-heading p {
             color: #777a70;
             font-size: 15px;
             line-height: 1.7;
         }
 
-        .edit-course-card {
+        .create-course-card {
             background: #ffffff;
             border: 1px solid #e5e6df;
             padding: 40px;
         }
 
-        .edit-course-card h2 {
+        .create-course-card h2 {
             margin: 0 0 30px;
             font-size: 24px;
             color: #252820;
         }
 
-        .edit-course-field {
+        .create-course-field {
             margin-bottom: 24px;
         }
 
-        .edit-course-field label {
+        .create-course-field label {
             display: block;
             margin-bottom: 9px;
             color: #343a30;
@@ -211,9 +199,9 @@ function editCourseText($value) {
             font-weight: 700;
         }
 
-        .edit-course-field input,
-        .edit-course-field textarea,
-        .edit-course-field select {
+        .create-course-field input,
+        .create-course-field textarea,
+        .create-course-field select {
             display: block;
             width: 100%;
             box-sizing: border-box;
@@ -226,20 +214,26 @@ function editCourseText($value) {
             font-size: 14px;
         }
 
-        .edit-course-field input:focus,
-        .edit-course-field textarea:focus,
-        .edit-course-field select:focus {
+        .create-course-field input:focus,
+        .create-course-field textarea:focus,
+        .create-course-field select:focus {
             outline: 2px solid #a6b795;
             outline-offset: 1px;
         }
 
-        .edit-course-field textarea {
+        .create-course-field textarea {
             min-height: 180px;
             resize: vertical;
             line-height: 1.7;
         }
 
-        .edit-course-actions {
+        .create-course-hint {
+            margin-top: 8px;
+            font-size: 12px;
+            color: #85897f;
+        }
+
+        .create-course-actions {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
@@ -248,7 +242,7 @@ function editCourseText($value) {
             border-top: 1px solid #e8e9e3;
         }
 
-        .edit-course-submit {
+        .create-course-submit {
             padding: 14px 26px;
             background: #242720;
             border: 1px solid #242720;
@@ -259,11 +253,11 @@ function editCourseText($value) {
             cursor: pointer;
         }
 
-        .edit-course-submit:hover {
+        .create-course-submit:hover {
             background: #41483a;
         }
 
-        .edit-course-cancel {
+        .create-course-cancel {
             display: inline-block;
             padding: 14px 26px;
             background: #e9eddf;
@@ -274,27 +268,27 @@ function editCourseText($value) {
             font-weight: 700;
         }
 
-        .edit-course-cancel:hover {
+        .create-course-cancel:hover {
             background: #d8e1ca;
         }
 
         @media (max-width: 600px) {
-            .edit-course-page {
+            .create-course-page {
                 margin-top: 40px;
                 padding: 0 16px;
             }
 
-            .edit-course-card {
+            .create-course-card {
                 padding: 24px;
             }
 
-            .edit-course-actions {
+            .create-course-actions {
                 flex-direction: column;
                 align-items: stretch;
             }
 
-            .edit-course-submit,
-            .edit-course-cancel {
+            .create-course-submit,
+            .create-course-cancel {
                 text-align: center;
             }
         }
@@ -307,23 +301,23 @@ function editCourseText($value) {
     <!-- LUBI Header -->
     <header class="header">
 
-        <a href="index.php" class="wordmark">
+        <a href="../index.php" class="wordmark">
             LUBI<span class="wordmark-dot">.</span>
         </a>
 
         <nav class="main-nav">
 
-            <a href="index.php">Home</a>
+            <a href="../index.php">Home</a>
             <a href="courses.php">Courses</a>
-            <a href="myCourses.php">My Courses</a>
-            <a href="profile.php">My Profile</a>
+            <a href="../saved.php">Saved Posts</a>
+            <a href="../profile.php">My Profile</a>
 
             <?php if (
                 isset($_SESSION['userType']) &&
                 $_SESSION['userType'] === 'admin'
             ): ?>
 
-                <a href="admin.php">Admin Panel</a>
+                <a href="../admin.php">Admin Panel</a>
 
             <?php endif; ?>
 
@@ -331,7 +325,7 @@ function editCourseText($value) {
 
         <div class="header-right">
 
-            <a href="logout.php" class="button-dark">
+            <a href="../logout.php" class="button-dark">
                 Logout
             </a>
 
@@ -339,49 +333,49 @@ function editCourseText($value) {
 
     </header>
 
-    <main class="edit-course-page">
+    <main class="create-course-page">
 
-        <a
-            href="course.php?courseID=<?php echo (int) $courseID; ?>"
-            class="edit-course-back"
-        >
-            ← Back to Course
+        <a href="courses.php" class="create-course-back">
+            ← Back to Courses
         </a>
 
         <!-- Page heading -->
-        <div class="edit-course-heading">
+        <div class="create-course-heading">
 
             <span class="eyebrow">
-                LUBI / COURSE MANAGEMENT
+                LUBI / LEARN & GROW
             </span>
 
             <h1>
-                Edit <em>Course.</em>
+                Create <em>Course.</em>
             </h1>
 
             <p>
-                Update your course information and keep
-                your learning content up to date.
+                Share your expertise and help others
+                develop their beauty skills.
             </p>
 
         </div>
 
-        <!-- Edit Course form -->
-        <section class="edit-course-card">
+        <!-- Create Course form -->
+        <section class="create-course-card">
 
             <h2>Course Information</h2>
 
-            <form method="post">
+            <form
+                action="createCourse.php"
+                method="post"
+            >
 
                 <!-- CSRF protection -->
                 <input
                     type="hidden"
                     name="csrf_token"
-                    value="<?php echo editCourseText(csrf_token()); ?>"
+                    value="<?php echo createCourseText(csrf_token()); ?>"
                 >
 
                 <!-- Title -->
-                <div class="edit-course-field">
+                <div class="create-course-field">
 
                     <label for="title">
                         Course Title
@@ -392,14 +386,14 @@ function editCourseText($value) {
                         name="title"
                         id="title"
                         maxlength="150"
-                        value="<?php echo editCourseText($course['title']); ?>"
+                        placeholder="e.g. Beginner Makeup Course"
                         required
                     >
 
                 </div>
 
                 <!-- Description -->
-                <div class="edit-course-field">
+                <div class="create-course-field">
 
                     <label for="description">
                         Course Description
@@ -408,13 +402,14 @@ function editCourseText($value) {
                     <textarea
                         name="description"
                         id="description"
+                        placeholder="Describe what learners will learn..."
                         required
-                    ><?php echo editCourseText($course['description']); ?></textarea>
+                    ></textarea>
 
                 </div>
 
                 <!-- Category -->
-                <div class="edit-course-field">
+                <div class="create-course-field">
 
                     <label for="categoryID">
                         Category
@@ -430,13 +425,8 @@ function editCourseText($value) {
 
                             <option
                                 value="<?php echo (int) $category['categoryID']; ?>"
-                                <?php
-                                if ($category['name'] === $course['categoryName']) {
-                                    echo 'selected';
-                                }
-                                ?>
                             >
-                                <?php echo editCourseText($category['name']); ?>
+                                <?php echo createCourseText($category['name']); ?>
                             </option>
 
                         <?php endforeach; ?>
@@ -446,19 +436,19 @@ function editCourseText($value) {
                 </div>
 
                 <!-- Buttons -->
-                <div class="edit-course-actions">
+                <div class="create-course-actions">
 
                     <button
                         type="submit"
-                        name="updateCourse"
-                        class="edit-course-submit"
+                        name="submit"
+                        class="create-course-submit"
                     >
-                        Save Changes
+                        Create Course
                     </button>
 
                     <a
-                        href="course.php?courseID=<?php echo (int) $courseID; ?>"
-                        class="edit-course-cancel"
+                        href="courses.php"
+                        class="create-course-cancel"
                     >
                         Cancel
                     </a>

@@ -154,7 +154,7 @@ $newestPosts = $postObject->getNewestPosts();
             <?php echo htmlspecialchars($_SESSION['username'], ENT_QUOTES, 'UTF-8'); ?>
         </a>
 
-        <a href="logout.php">
+        <a href="auth/logout.php">
             Logout
         </a>
 
