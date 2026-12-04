@@ -160,6 +160,27 @@ CREATE TABLE course_enrollment (
 ) ENGINE=InnoDB;
 
 
+-- Create the post_report table
+CREATE TABLE post_report (
+    reportID INT NOT NULL AUTO_INCREMENT,
+    postID INT NOT NULL,
+    userID INT NOT NULL,
+    reason VARCHAR(255) NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'Pending',
+    createdAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (reportID),
+
+    UNIQUE (userID, postID),
+
+    FOREIGN KEY (postID)
+        REFERENCES post(postID)
+        ON DELETE CASCADE,
+
+    FOREIGN KEY (userID)
+        REFERENCES user(userID)
+) ENGINE=InnoDB;
+
 
 -- Insert default categories
 INSERT INTO category (name)

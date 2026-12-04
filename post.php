@@ -11,6 +11,7 @@ confirm_logged_in();
 require_once "dbcon.php";
 require_once "classes/Post.php";
 require_once "classes/Comment.php";
+require_once "classes/Report.php";
 
 // Connect to database
 $database = new Database();
@@ -19,6 +20,7 @@ $dbCon = $database->connect();
 // Create objects
 $postObject = new Post($dbCon);
 $commentObject = new Comment($dbCon);
+$reportObject = new Report($dbCon);
 
 // Get logged in user
 $userID = $_SESSION['userID'];
@@ -217,6 +219,52 @@ if (isset($_POST['deleteComment'])) {
     }
 
     header("Location: post.php?postID=" . $postID);
+    exit();
+}
+
+// Handle reporting a post
+if (isset($_POST['reportPost'])) {
+
+    if (
+        !isset($_POST['csrf_token']) ||
+        !verify_csrf_token($_POST['csrf_token'])
+    ) {
+        die("Invalid CSRF token.");
+    }
+
+    if (!$post) {
+        die("Post not found.");
+    }
+
+    if ((int) $post['userID'] === (int) $userID) {
+        die("You cannot report your own post.");
+    }
+
+    $reason = trim($_POST['reason'] ?? '');
+
+    if ($reason === '' || mb_strlen($reason) > 255) {
+        die("Please provide a valid reason (1-255 characters).");
+    }
+
+    $query = $dbCon->prepare(
+        "INSERT INTO post_report (postID, userID, reason)
+         VALUES (:postID, :userID, :reason)"
+    );
+
+    try {
+        $query->execute([
+            ':postID' => $postID,
+            ':userID' => $userID,
+            ':reason' => $reason
+        ]);
+    } catch (PDOException $e) {
+        // Unique constraint prevents duplicate reports by the same user.
+        if ($e->getCode() !== '23000') {
+            throw $e;
+        }
+    }
+
+    header("Location: post.php?postID=" . $postID . "&reported=1");
     exit();
 }
 
@@ -676,6 +724,10 @@ function postText($value) {
 
                 <div class="post-detail-actions">
 
+                    <?php if (isset($_GET['reported']) && $_GET['reported'] === '1'): ?>
+                        <p role="status">Your report has been received.</p>
+                    <?php endif; ?>
+
                     <!-- Save / Unsave -->
                     <form action="savePost.php" method="post">
 
@@ -721,6 +773,15 @@ function postText($value) {
                         </button>
 
                     </form>
+
+                    <!-- Report Post -->
+                    <?php if ((int) $post['userID'] !== (int) $userID): ?>
+                        <form action="post.php?postID=<?php echo (int) $postID; ?>" method="post">
+                            <input type="hidden" name="csrf_token" value="<?php echo postText(csrf_token()); ?>">
+                            <input type="text" name="reason" placeholder="Reason for reporting" maxlength="255" required>
+                            <button type="submit" name="reportPost" class="post-detail-button">Report Post</button>
+                        </form>
+                    <?php endif; ?>
 
                     <!-- Edit Post: only the owner can edit -->
                     <?php if ((int) $post['userID'] === (int) $userID): ?>
