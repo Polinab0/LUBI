@@ -1,10 +1,10 @@
 <?php
 
-require_once "includes/session.php";
+require_once "../includes/session.php";
 confirm_logged_in();
 
-require_once "dbcon.php";
-require_once "classes/Course.php";
+require_once "../dbcon.php";
+require_once "../classes/Course.php";
 
 $database = new Database();
 $dbCon = $database->connect();
@@ -230,12 +230,12 @@ $courses = $courseObject->getAllCourses();
 
     <nav class="lubi-nav">
 
-        <a href="index.php" class="lubi-logo">
+        <a href="../index.php" class="lubi-logo">
             LUBI<span>.</span>
         </a>
 
         <div class="lubi-links">
-            <a href="index.php">Home</a>
+            <a href="../index.php">Home</a>
             <a href="courses.php">Courses</a>
             <a href="saved.php">Saved Posts</a>
             <a href="profile.php">My Profile</a>
@@ -253,8 +253,8 @@ $courses = $courseObject->getAllCourses();
 
     <main class="courses-page">
 
-        <a href="index.php" class="back-link">
-            ← Back to Home
+        <a href="../index.php" class="back-link">
+         ← Back to Home
         </a>
 
         <p class="eyebrow">LUBI / LEARN & GROW</p>

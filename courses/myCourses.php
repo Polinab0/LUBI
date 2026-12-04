@@ -1,10 +1,10 @@
 <?php
 
-require_once "includes/session.php";
+require_once "../includes/session.php";
 confirm_logged_in();
 
-require_once "dbcon.php";
-require_once "classes/Course.php";
+require_once "../dbcon.php";
+require_once "../classes/Course.php";
 
 // Connect to database
 $database = new Database();
@@ -43,7 +43,7 @@ function myCourseText($value) {
 
     <title>LUBI — My Courses</title>
 
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="../css/style.css">
 
     <link
         href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
@@ -220,23 +220,23 @@ function myCourseText($value) {
     <!-- LUBI Header -->
     <header class="header">
 
-        <a href="index.php" class="wordmark">
+        <a href="../index.php" class="wordmark">
             LUBI<span class="wordmark-dot">.</span>
         </a>
 
         <nav class="main-nav">
 
-            <a href="index.php">Home</a>
+            <a href="../index.php">Home</a>
             <a href="courses.php">Courses</a>
-            <a href="saved.php">Saved Posts</a>
-            <a href="profile.php">My Profile</a>
+            <a href="../saved.php">Saved Posts</a>
+            <a href="../profile.php">My Profile</a>
 
             <?php if (
                 isset($_SESSION['userType']) &&
                 $_SESSION['userType'] === 'admin'
             ): ?>
 
-                <a href="admin.php">Admin Panel</a>
+                <a href="../admin.php">Admin Panel</a>
 
             <?php endif; ?>
 
@@ -244,7 +244,7 @@ function myCourseText($value) {
 
         <div class="header-right">
 
-            <a href="logout.php" class="button-dark">
+            <a href="../logout.php" class="button-dark">
                 Logout
             </a>
 
