@@ -479,7 +479,7 @@ function adminText($value) {
                                         <div class="admin-actions">
 
                                             <a
-                                                href="course.php?courseID=<?php echo (int) $course['courseID']; ?>"
+                                                href="courses/course.php?courseID=<?php echo (int) $course['courseID']; ?>"
                                                 class="admin-btn admin-btn-secondary"
                                             >
                                                 View Course

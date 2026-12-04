@@ -343,7 +343,7 @@ foreach ($courses as $course) {
             <?php } ?>
         </div>
 
-        <a href="logout.php" class="logout-btn">
+        <a href="../auth/logout.php" class="logout-btn">
             Logout
         </a>
 
