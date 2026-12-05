@@ -1,3 +1,4 @@
+
 <?php
 
 // Include session functions
@@ -122,6 +123,38 @@ $totalUsers = $userObject->countUsers();
 // Get all users
 $users = $userObject->getAllUsers();
 
+// Get search and role filters
+$search = trim($_GET['search'] ?? '');
+$role = $_GET['role'] ?? '';
+
+// Only allow known roles
+if (!in_array($role, ['', 'learner', 'professional', 'admin'], true)) {
+    $role = '';
+}
+
+// Filter users
+$filteredUsers = [];
+
+foreach ($users as $user) {
+
+    // Search by username or email
+    $matchesSearch = (
+        $search === '' ||
+        stripos($user['username'], $search) !== false ||
+        stripos($user['email'], $search) !== false
+    );
+
+    // Filter by role
+    $matchesRole = (
+        $role === '' ||
+        $user['userType'] === $role
+    );
+
+    if ($matchesSearch && $matchesRole) {
+        $filteredUsers[] = $user;
+    }
+}
+
 // Escape output safely
 function adminText($value) {
     return htmlspecialchars(
@@ -148,6 +181,46 @@ function adminText($value) {
         href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
         rel="stylesheet"
     >
+
+    <style>
+        .admin-user-search {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin: 20px 0;
+        }
+
+        .admin-user-search input,
+        .admin-user-search select {
+            padding: 12px;
+            border: 1px solid #d8dbd2;
+            background: white;
+            color: #252820;
+            font-size: 14px;
+        }
+
+        .admin-user-search input {
+            flex: 2;
+            min-width: 200px;
+        }
+
+        .admin-user-search select {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .admin-user-search button {
+            cursor: pointer;
+        }
+
+        .admin-filter-count {
+            color: #74776e;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+    </style>
+
 </head>
 
 <body>
@@ -224,6 +297,52 @@ function adminText($value) {
                 Manage <span class="serif">Users.</span>
             </h2>
 
+            <!-- Search and filter users -->
+            <form method="GET" action="admin.php" class="admin-user-search">
+
+                <input
+                    type="search"
+                    name="search"
+                    placeholder="Search username or email"
+                    aria-label="Search users"
+                    value="<?php echo adminText($search); ?>"
+                >
+
+                <select name="role" aria-label="Filter users by role">
+
+                    <option value="">All Users</option>
+
+                    <option value="learner"
+                        <?php if ($role === 'learner') echo 'selected'; ?>>
+                        Learner
+                    </option>
+
+                    <option value="professional"
+                        <?php if ($role === 'professional') echo 'selected'; ?>>
+                        Professional
+                    </option>
+
+                    <option value="admin"
+                        <?php if ($role === 'admin') echo 'selected'; ?>>
+                        Admin
+                    </option>
+
+                </select>
+
+                <button type="submit" class="admin-btn admin-btn-secondary">
+                    Search
+                </button>
+
+                <a href="admin.php" class="admin-btn admin-btn-secondary">
+                    Reset
+                </a>
+
+            </form>
+
+            <p class="admin-filter-count">
+                <?php echo count($filteredUsers); ?> user(s) found
+            </p>
+
             <div class="admin-table-wrapper">
 
                 <table class="admin-table">
@@ -241,7 +360,7 @@ function adminText($value) {
 
                     <tbody>
 
-                        <?php foreach ($users as $user): ?>
+                        <?php foreach ($filteredUsers as $user): ?>
 
                             <tr>
 
@@ -322,6 +441,16 @@ function adminText($value) {
                             </tr>
 
                         <?php endforeach; ?>
+
+                        <?php if (empty($filteredUsers)): ?>
+
+                            <tr>
+                                <td colspan="6">
+                                    No matching users found.
+                                </td>
+                            </tr>
+
+                        <?php endif; ?>
 
                     </tbody>
 
@@ -433,96 +562,96 @@ function adminText($value) {
                 Manage <span class="serif">Courses.</span>
             </h2>
 
-                <div class="admin-table-wrapper">
+            <div class="admin-table-wrapper">
 
-                    <table class="admin-table">
+                <table class="admin-table">
 
-                        <thead>
+                    <thead>
+                        <tr>
+                            <th>Course ID</th>
+                            <th>Title</th>
+                            <th>Professional</th>
+                            <th>Category</th>
+                            <th>Created</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <?php foreach ($courses as $course): ?>
+
                             <tr>
-                                <th>Course ID</th>
-                                <th>Title</th>
-                                <th>Professional</th>
-                                <th>Category</th>
-                                <th>Created</th>
-                                <th>Action</th>
-                            </tr>
-                        </thead>
 
-                        <tbody>
+                                <td>
+                                    <?php echo adminText($course['courseID']); ?>
+                                </td>
 
-                            <?php foreach ($courses as $course): ?>
+                                <td>
+                                    <?php echo adminText($course['title']); ?>
+                                </td>
 
-                                <tr>
+                                <td>
+                                    <?php echo adminText($course['professionalName']); ?>
+                                </td>
 
-                                    <td>
-                                        <?php echo adminText($course['courseID']); ?>
-                                    </td>
+                                <td>
+                                    <?php echo adminText($course['categoryName']); ?>
+                                </td>
 
-                                    <td>
-                                        <?php echo adminText($course['title']); ?>
-                                    </td>
+                                <td>
+                                    <?php echo adminText($course['createdAt']); ?>
+                                </td>
 
-                                    <td>
-                                        <?php echo adminText($course['professionalName']); ?>
-                                    </td>
+                                <td>
 
-                                    <td>
-                                        <?php echo adminText($course['categoryName']); ?>
-                                    </td>
+                                    <div class="admin-actions">
 
-                                    <td>
-                                        <?php echo adminText($course['createdAt']); ?>
-                                    </td>
+                                        <a
+                                            href="courses/course.php?courseID=<?php echo (int) $course['courseID']; ?>"
+                                            class="admin-btn admin-btn-secondary"
+                                        >
+                                            View Course
+                                        </a>
 
-                                    <td>
+                                        <form action="admin.php" method="POST">
 
-                                        <div class="admin-actions">
-
-                                            <a
-                                                href="courses/course.php?courseID=<?php echo (int) $course['courseID']; ?>"
-                                                class="admin-btn admin-btn-secondary"
+                                            <input
+                                                type="hidden"
+                                                name="courseID"
+                                                value="<?php echo (int) $course['courseID']; ?>"
                                             >
-                                                View Course
-                                            </a>
 
-                                            <form action="admin.php" method="POST">
+                                            <input
+                                                type="hidden"
+                                                name="csrf_token"
+                                                value="<?php echo adminText(csrf_token()); ?>"
+                                            >
 
-                                                <input
-                                                    type="hidden"
-                                                    name="courseID"
-                                                    value="<?php echo (int) $course['courseID']; ?>"
-                                                >
+                                            <button
+                                                type="submit"
+                                                name="deleteCourse"
+                                                class="admin-btn admin-btn-danger"
+                                                onclick="return confirm('Are you sure you want to delete this course?');"
+                                            >
+                                                Delete
+                                            </button>
 
-                                                <input
-                                                    type="hidden"
-                                                    name="csrf_token"
-                                                    value="<?php echo adminText(csrf_token()); ?>"
-                                                >
+                                        </form>
 
-                                                <button
-                                                    type="submit"
-                                                    name="deleteCourse"
-                                                    class="admin-btn admin-btn-danger"
-                                                    onclick="return confirm('Are you sure you want to delete this course?');"
-                                                >
-                                                    Delete
-                                                </button>
+                                    </div>
 
-                                            </form>
+                                </td>
 
-                                        </div>
+                            </tr>
 
-                                    </td>
+                        <?php endforeach; ?>
 
-                                </tr>
+                    </tbody>
 
-                            <?php endforeach; ?>
+                </table>
 
-                        </tbody>
-
-                    </table>
-
-                </div>
+            </div>
 
         </section>
 
