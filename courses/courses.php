@@ -1,15 +1,19 @@
 
 <?php
 
-require_once "includes/session.php";
+// Include session functions
+require_once "../includes/session.php";
 confirm_logged_in();
 
-require_once "dbcon.php";
-require_once "classes/Course.php";
+// Include database and Course class
+require_once "../dbcon.php";
+require_once "../classes/Course.php";
 
+// Connect to database
 $database = new Database();
 $dbCon = $database->connect();
 
+// Get all courses
 $courseObject = new Course($dbCon);
 $courses = $courseObject->getAllCourses();
 
@@ -328,18 +332,18 @@ foreach ($courses as $course) {
 
     <nav class="lubi-nav">
 
-        <a href="index.php" class="lubi-logo">
+        <a href="../index.php" class="lubi-logo">
             LUBI<span>.</span>
         </a>
 
         <div class="lubi-links">
-            <a href="index.php">Home</a>
+            <a href="../index.php">Home</a>
             <a href="courses.php">Courses</a>
-            <a href="saved.php">Saved Posts</a>
-            <a href="profile.php">My Profile</a>
+            <a href="../saved.php">Saved Posts</a>
+            <a href="../profile.php">My Profile</a>
 
-            <?php if ($_SESSION['userType'] === 'admin') { ?>
-                <a href="admin.php">Admin Panel</a>
+            <?php if (($_SESSION['userType'] ?? '') === 'admin') { ?>
+                <a href="../admin.php">Admin Panel</a>
             <?php } ?>
         </div>
 
@@ -351,7 +355,7 @@ foreach ($courses as $course) {
 
     <main class="courses-page">
 
-        <a href="index.php" class="back-link">
+        <a href="../index.php" class="back-link">
             &larr; Back to Home
         </a>
 
@@ -371,8 +375,8 @@ foreach ($courses as $course) {
             </a>
 
             <?php if (
-                $_SESSION['userType'] === 'professional'
-                || $_SESSION['userType'] === 'admin'
+                ($_SESSION['userType'] ?? '') === 'professional'
+                || ($_SESSION['userType'] ?? '') === 'admin'
             ) { ?>
 
                 <a href="createCourse.php" class="btn">
@@ -385,7 +389,7 @@ foreach ($courses as $course) {
 
         <!-- Course search and filters -->
 
-        <form method="GET" action="courses.php" class="course-filters">
+        <form method="get" action="courses.php" class="course-filters">
 
             <input
                 type="search"
@@ -449,7 +453,7 @@ foreach ($courses as $course) {
 
                         <h2>
                             <?php echo htmlspecialchars(
-                                $course['title'],
+                                $course['title'] ?? '',
                                 ENT_QUOTES,
                                 'UTF-8'
                             ); ?>
@@ -475,7 +479,7 @@ foreach ($courses as $course) {
                         <div class="card-footer">
 
                             <a
-                                href="course.php?courseID=<?php echo (int)$course['courseID']; ?>"
+                                href="course.php?courseID=<?php echo (int) $course['courseID']; ?>"
                                 class="btn"
                             >
                                 View Course
@@ -515,8 +519,8 @@ foreach ($courses as $course) {
                     </p>
 
                     <?php if (
-                        $_SESSION['userType'] === 'professional'
-                        || $_SESSION['userType'] === 'admin'
+                        ($_SESSION['userType'] ?? '') === 'professional'
+                        || ($_SESSION['userType'] ?? '') === 'admin'
                     ) { ?>
 
                         <a href="createCourse.php" class="btn">

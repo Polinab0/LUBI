@@ -1,3 +1,4 @@
+
 <?php
 
 // Include session functions
@@ -34,7 +35,10 @@ if (!$course) {
     http_response_code(404);
 }
 
-$enrollmentCount = $courseObject->getEnrollmentCount($courseID);
+// Get enrollment count
+$enrollmentCount = $course
+    ? $courseObject->getEnrollmentCount($courseID)
+    : 0;
 
 // Get logged in user
 $userID = $_SESSION['userID'];
@@ -138,7 +142,6 @@ function courseText($value) {
         rel="stylesheet"
     >
 
-
 </head>
 
 <body>
@@ -160,7 +163,7 @@ function courseText($value) {
                 isset($_SESSION['userType']) &&
                 $_SESSION['userType'] === 'admin'
             ): ?>
-                <<a href="../admin.php">Admin Panel</a>
+                <a href="../admin.php">Admin Panel</a>
             <?php endif; ?>
         </nav>
 

@@ -2,13 +2,13 @@
 <?php
 
 // Include the database connection
-require_once "dbcon.php";
+require_once __DIR__ . "/../dbcon.php";
 
 // Include the User class
-require_once "classes/User.php";
+require_once __DIR__ . "/../classes/User.php";
 
 // Include the session functions
-require_once "includes/session.php";
+require_once __DIR__ . "/../includes/session.php";
 
 // Create the Database object
 $database = new Database();
@@ -101,7 +101,7 @@ if (isset($_POST['submit'])) {
                 $_SESSION['userType'] = $foundUser['userType'];
 
                 // Redirect to the front page
-                header("Location: index.php");
+                header("Location: ../index.php");
                 exit();
 
             } else {
@@ -136,7 +136,7 @@ if (isset($_POST['submit'])) {
 
     <title>LUBI - Login</title>
 
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="../css/style.css">
 </head>
 
 <body class="login-page">
@@ -146,7 +146,7 @@ if (isset($_POST['submit'])) {
         <div class="login-card">
 
             <div class="login-header">
-                <a href="index.php" class="login-logo">LUBI.</a>
+                <a href="../index.php" class="login-logo">LUBI.</a>
 
                 <p class="login-tagline">
                     Create. Learn. Grow. In Beauty.
@@ -216,7 +216,7 @@ if (isset($_POST['submit'])) {
                 <a href="register.php">Sign Up</a>
             </p>
 
-            <a href="index.php" class="login-back">
+            <a href="../index.php" class="login-back">
                 Back to Home
             </a>
 
