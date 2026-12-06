@@ -299,7 +299,7 @@ function editProfileText($value) {
                 isset($_SESSION['userType']) &&
                 $_SESSION['userType'] === 'admin'
             ): ?>
-                <a href="../admin.php">Admin Panel</a>
+                <a href="../admin/admin.php">Admin Panel</a>
             <?php endif; ?>
         </nav>
 

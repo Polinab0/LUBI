@@ -345,6 +345,7 @@ function savedText($value) {
                 </p>
 
                 <a href="../index.php" class="saved-view-button">
+                    
                     Explore Posts
                 </a>
 

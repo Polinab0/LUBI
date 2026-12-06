@@ -228,15 +228,15 @@ function myCourseText($value) {
 
             <a href="../index.php">Home</a>
             <a href="courses.php">Courses</a>
-            <a href="../saved.php">Saved Posts</a>
-            <a href="../profile.php">My Profile</a>
+            <a href="../profile/saved.php">Saved Posts</a>
+            <a href="../profile/profile.php">My Profile</a>
 
             <?php if (
                 isset($_SESSION['userType']) &&
                 $_SESSION['userType'] === 'admin'
             ): ?>
 
-                <a href="../admin.php">Admin Panel</a>
+                <a href="../admin/admin.php">Admin Panel</a>
 
             <?php endif; ?>
 
