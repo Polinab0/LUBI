@@ -2,11 +2,11 @@
 <?php
 
 // Include session functions
-require_once 'includes/session.php';
+require_once '../includes/session.php';
 
 // Check if the user is logged in
 if (!isset($_SESSION['userID'])) {
-    header("Location: auth/login.php");
+    header("Location: ../auth/login.php");
     exit();
 }
 
@@ -18,10 +18,10 @@ if (!isset($_SESSION['userType']) || $_SESSION['userType'] !== 'admin') {
 }
 
 // Include database and classes
-require_once 'dbcon.php';
-require_once 'classes/Post.php';
-require_once 'classes/User.php';
-require_once 'classes/Course.php';
+require_once '../dbcon.php';
+require_once '../classes/Post.php';
+require_once '../classes/User.php';
+require_once '../classes/Course.php';
 
 // Connect to database
 $database = new Database();
@@ -175,7 +175,7 @@ function adminText($value) {
 
     <title>LUBI Admin Panel</title>
 
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="../css/style.css">
 
     <link
         href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
@@ -228,17 +228,17 @@ function adminText($value) {
     <!-- Header -->
     <header class="header">
 
-        <a href="index.php" class="wordmark">
+        <a href="../index.php" class="wordmark">
             LUBI<span class="wordmark-dot">.</span>
         </a>
 
         <nav class="main-nav">
-            <a href="index.php">Home</a>
+            <a href="../index.php">Home</a>
             <a href="admin.php">Admin Panel</a>
         </nav>
 
         <div class="header-right">
-            <a href="auth/logout.php" class="button-dark">
+            <a href="../auth/logout.php" class="button-dark">
                 Logout
             </a>
         </div>
@@ -508,7 +508,7 @@ function adminText($value) {
                                     <div class="admin-actions">
 
                                         <a
-                                            href="posts/post.php?postID=<?php echo (int) $post['postID']; ?>"
+                                            href="../posts/post.php?postID=<?php echo (int) $post['postID']; ?>"
                                             class="admin-btn admin-btn-secondary"
                                         >
                                             View Post
@@ -608,7 +608,7 @@ function adminText($value) {
                                     <div class="admin-actions">
 
                                         <a
-                                            href="courses/course.php?courseID=<?php echo (int) $course['courseID']; ?>"
+                                        href="../courses/course.php?courseID=<?php echo (int) $course['courseID']; ?>"
                                             class="admin-btn admin-btn-secondary"
                                         >
                                             View Course
@@ -658,11 +658,11 @@ function adminText($value) {
         <!-- Footer -->
         <div class="admin-footer">
 
-            <a href="index.php">
+            <a href="../index.php">
                 Back to Home
             </a>
 
-            <a href="auth/logout.php">
+            <a href="../auth/logout.php">
                 Logout
             </a>
 
