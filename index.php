@@ -133,8 +133,8 @@ $newestPosts = $postObject->getNewestPosts();
             Discover
         </a>
 
-        <a href="courses.php">
-            Learn
+        <a href="courses/courses.php">
+           Learn
         </a>
 
         <a href="posts/createPost.php">
@@ -146,11 +146,11 @@ $newestPosts = $postObject->getNewestPosts();
 
     <div class="header-right">
 
-    <a href="saved.php">
+    <a href="profile/saved.php">
             Saved
         </a>
 
-        <a href="profile.php">
+        <a href="profile/profile.php">
             <?php echo htmlspecialchars($_SESSION['username'], ENT_QUOTES, 'UTF-8'); ?>
         </a>
 

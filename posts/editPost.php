@@ -2,13 +2,11 @@
 <?php
 
 // Include session functions
-require_once "includes/session.php";
+require_once "../includes/session.php";
 
-// Include database connection
-require_once "dbcon.php";
+require_once "../dbcon.php";
 
-// Include Post class
-require_once "classes/Post.php";
+require_once "../classes/Post.php";
 
 // Only logged-in users can edit posts
 confirm_logged_in();
@@ -115,7 +113,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <title>Edit Post - LUBI</title>
 
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="../css/style.css">
 </head>
 
 <body>
