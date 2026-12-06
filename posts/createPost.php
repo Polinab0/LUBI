@@ -1,17 +1,16 @@
-
 <?php
 
 // Include the session functions
-require_once "includes/session.php";
+require_once "../includes/session.php";
 
 // Check if the user is logged in
 confirm_logged_in();
 
 // Include the database connection
-require_once "dbcon.php";
+require_once "../dbcon.php";
 
 // Include the Post class
-require_once "classes/Post.php";
+require_once "../classes/Post.php";
 
 // Create the Database object
 $database = new Database();
@@ -172,23 +171,22 @@ if (isset($_POST['submit'])) {
             $newFileName = bin2hex(random_bytes(16))
                 . "." . $allowedTypes[$realFileType];
 
-            // Create the upload path
-            $uploadPath = "uploads/" . $newFileName;
+            // Create the upload paths
+             $uploadPath = "../uploads/" . $newFileName;
+             $databasePath = "uploads/" . $newFileName;
 
             // Move the uploaded file
             if (move_uploaded_file($tempName, $uploadPath)) {
-
                 $uploadedFilePath = $uploadPath;
 
                 // Save media information in the database
                 if (!$postObject->addMedia(
                     $postID,
-                    $uploadPath,
+                    $databasePath,
                     $realFileType
                 )) {
                     throw new Exception("Could not save image information.");
                 }
-
                 // Save the transaction
                 $dbCon->commit();
 
@@ -248,7 +246,7 @@ function createPostText($value) {
 
     <title>LUBI — Create Post</title>
 
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="../css/style.css">
 
     <link
         href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
@@ -449,22 +447,22 @@ function createPostText($value) {
     <!-- LUBI Header -->
     <header class="header">
 
-        <a href="index.php" class="wordmark">
+        <a href="../index.php" class="wordmark">
             LUBI<span class="wordmark-dot">.</span>
         </a>
 
         <nav class="main-nav">
 
-            <a href="index.php">Home</a>
-            <a href="saved.php">Saved Posts</a>
-            <a href="profile.php">My Profile</a>
+            <a href="../index.php">Home</a>
+            <a href="../saved.php">Saved Posts</a>
+            <a href="../profile.php">My Profile</a>
 
             <?php if (
                 isset($_SESSION['userType']) &&
                 $_SESSION['userType'] === 'admin'
             ): ?>
 
-                <a href="admin.php">Admin Panel</a>
+                <a href="../admin.php">Admin Panel</a>
 
             <?php endif; ?>
 
@@ -472,7 +470,7 @@ function createPostText($value) {
 
         <div class="header-right">
 
-            <a href="auth/logout.php" class="button-dark">
+            <a href="../auth/logout.php" class="button-dark">
                 Logout
             </a>
 
@@ -482,7 +480,7 @@ function createPostText($value) {
 
     <main class="create-post-page">
 
-        <a href="index.php" class="create-post-back">
+        <a href="../index.php" class="create-post-back">
             ← Back to Home
         </a>
 
@@ -615,7 +613,7 @@ function createPostText($value) {
                     </button>
 
                     <a
-                        href="index.php"
+                        href="../index.php"
                         class="create-post-cancel"
                     >
                         Cancel

@@ -508,7 +508,7 @@ function adminText($value) {
                                     <div class="admin-actions">
 
                                         <a
-                                            href="post.php?postID=<?php echo (int) $post['postID']; ?>"
+                                            href="posts/post.php?postID=<?php echo (int) $post['postID']; ?>"
                                             class="admin-btn admin-btn-secondary"
                                         >
                                             View Post

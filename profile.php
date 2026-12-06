@@ -193,7 +193,7 @@ function profileText($value) {
                         Share your first beauty creation with the community.
                     </p>
 
-                    <a href="createPost.php" class="profile-button">
+                    <a href="posts/createPost.php" class="profile-button">
                         Create a Post
                     </a>
 
@@ -207,8 +207,7 @@ function profileText($value) {
 
                         <article class="profile-post-card">
 
-                            <a href="post.php?postID=<?php echo (int)$post['postID']; ?>">
-
+                            <a href="posts/post.php?postID=<?php echo (int)$post['postID']; ?>">
                                 <?php if (!empty($post['file'])): ?>
 
                                     <img
@@ -237,10 +236,10 @@ function profileText($value) {
                                     <?php echo profileText($post['caption']); ?>
                                 </p>
 
-                                <a href="post.php?postID=<?php echo (int)$post['postID']; ?>"
+                                <a href="posts/post.php?postID=<?php echo (int)$post['postID']; ?>"
                                    class="profile-view-post">
                                     View Post
-                                </a>
+                                </>
 
                             </div>
 

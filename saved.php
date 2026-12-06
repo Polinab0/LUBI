@@ -320,11 +320,11 @@ function savedText($value) {
                         <div class="saved-card-actions">
 
                             <a
-                                href="post.php?postID=<?php echo (int) $post['postID']; ?>"
+                                href="posts/post.php?postID=<?php echo (int)$post['postID']; ?>"
                                 class="saved-view-button"
                             >
                                 View Post
-                            </a>
+                            </>
 
                         </div>
 

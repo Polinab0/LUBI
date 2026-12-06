@@ -137,7 +137,7 @@ $newestPosts = $postObject->getNewestPosts();
             Learn
         </a>
 
-        <a href="createPost.php">
+        <a href="posts/createPost.php">
             Create +
         </a>
 
@@ -382,7 +382,7 @@ $newestPosts = $postObject->getNewestPosts();
                     <?php if (!empty($post['file'])) { ?>
 
                         <a
-                            href="post.php?postID=<?php echo $post['postID']; ?>"
+                            href="posts/post.php?postID=<?php echo $post['postID']; ?>"
                             class="post-image-button"
                         >
 
@@ -412,7 +412,7 @@ $newestPosts = $postObject->getNewestPosts();
 
 
                     <a
-                        href="post.php?postID=<?php echo $post['postID']; ?>"
+                        href="posts/post.php?postID=<?php echo $post['postID']; ?>"
                         class="post-card-title"
                     >
 
@@ -506,7 +506,7 @@ $newestPosts = $postObject->getNewestPosts();
                     </p>
 
                     <a
-                        href="post.php?postID=<?php echo $comment['postID']; ?>"
+                        href="posts/post.php?postID=<?php echo $comment['postID']; ?>"
                     >
                         View post →
                     </a>
@@ -561,7 +561,7 @@ $newestPosts = $postObject->getNewestPosts();
                     <?php if (!empty($post['file'])) { ?>
 
                         <a
-                            href="post.php?postID=<?php echo $post['postID']; ?>"
+                            href="posts/post.php?postID=<?php echo $post['postID']; ?>"
                         >
                             <img
                                 src="<?php echo htmlspecialchars($post['file'], ENT_QUOTES, 'UTF-8'); ?>"
@@ -582,7 +582,7 @@ $newestPosts = $postObject->getNewestPosts();
                     </div>
 
                     <a
-                        href="post.php?postID=<?php echo $post['postID']; ?>"
+                        href="posts/post.php?postID=<?php echo $post['postID']; ?>"
                         class="newest-picture-title"
                     >
                         <?php echo htmlspecialchars($post['caption'], ENT_QUOTES, 'UTF-8'); ?>
