@@ -1,3 +1,4 @@
+
 <?php
 
 // Include the session functions
@@ -6,19 +7,13 @@ require_once "includes/session.php";
 // Check if the user is logged in
 confirm_logged_in();
 
-// Include the database connection
+// Include the database connection and classes
 require_once "dbcon.php";
-
-// Include the User class
 require_once "classes/User.php";
-
-// Include the Post class
 require_once "classes/Post.php";
 
-// Create the Database object
+// Create database connection
 $database = new Database();
-
-// Create the PDO connection
 $dbCon = $database->connect();
 
 // Create objects
@@ -26,19 +21,75 @@ $userObject = new User($dbCon);
 $postObject = new Post($dbCon);
 
 // Get the logged in user ID
-$userID = $_SESSION['userID'];
+$userID = (int) $_SESSION['userID'];
 
-// Get the user information
-$currentUser = $userObject->getUserById($userID);
+// Get the profile ID from the URL
+$profileID = filter_input(
+    INPUT_GET,
+    'userID',
+    FILTER_VALIDATE_INT
+);
+
+// Default to the logged in user's profile
+if (!$profileID) {
+    $profileID = $userID;
+}
+
+// Check if this is the user's own profile
+$isOwnProfile = ($profileID === $userID);
+
+// Get profile information
+$currentUser = $userObject->getUserById($profileID);
+
+if (!$currentUser) {
+    http_response_code(404);
+    die("User not found.");
+}
+
+// Handle Follow and Unfollow
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    if (
+        !isset($_POST['csrf_token']) ||
+        !verify_csrf_token($_POST['csrf_token'])
+    ) {
+        die("Invalid CSRF token.");
+    }
+
+    if ($isOwnProfile) {
+        die("You cannot follow yourself.");
+    }
+
+    if (isset($_POST['followUser'])) {
+        $userObject->followUser($userID, $profileID);
+    }
+
+    if (isset($_POST['unfollowUser'])) {
+        $userObject->unfollowUser($userID, $profileID);
+    }
+
+    header("Location: profile.php?userID=" . $profileID);
+    exit();
+}
+
+// Check if logged in user follows this profile
+$isFollowing = false;
+
+if (!$isOwnProfile) {
+    $isFollowing = $userObject->isFollowing(
+        $userID,
+        $profileID
+    );
+}
 
 // Get all posts
 $allPosts = $postObject->getAllPosts();
 
-// Get only this user's posts
+// Get only this profile's posts
 $myPosts = [];
 
 foreach ($allPosts as $post) {
-    if ((int)$post['userID'] === (int)$userID) {
+    if ((int) $post['userID'] === (int) $profileID) {
         $myPosts[$post['postID']] = $post;
     }
 }
@@ -46,7 +97,7 @@ foreach ($allPosts as $post) {
 // Safely display text
 function profileText($value) {
     return htmlspecialchars(
-        (string)($value ?? ''),
+        (string) ($value ?? ''),
         ENT_QUOTES,
         'UTF-8'
     );
@@ -61,7 +112,7 @@ function profileText($value) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>LUBI - My Profile</title>
+    <title>LUBI - Profile</title>
 
     <link rel="stylesheet" href="css/style.css">
 </head>
@@ -89,7 +140,11 @@ function profileText($value) {
             </p>
 
             <h1>
-                My <span>Profile.</span>
+                <?php if ($isOwnProfile): ?>
+                    My <span>Profile.</span>
+                <?php else: ?>
+                    User <span>Profile.</span>
+                <?php endif; ?>
             </h1>
 
             <p>
@@ -116,7 +171,9 @@ function profileText($value) {
                     </h2>
 
                     <span class="profile-role">
-                        <?php echo profileText(ucfirst($currentUser['userType'])); ?>
+                        <?php echo profileText(
+                            ucfirst($currentUser['userType'])
+                        ); ?>
                     </span>
                 </div>
 
@@ -124,17 +181,23 @@ function profileText($value) {
 
             <div class="profile-details">
 
-                <div class="profile-detail">
-                    <span>Email Address</span>
-                    <p>
-                        <?php echo profileText($currentUser['email']); ?>
-                    </p>
-                </div>
+                <?php if ($isOwnProfile): ?>
+
+                    <div class="profile-detail">
+                        <span>Email Address</span>
+                        <p>
+                            <?php echo profileText($currentUser['email']); ?>
+                        </p>
+                    </div>
+
+                <?php endif; ?>
 
                 <div class="profile-detail">
                     <span>City</span>
                     <p>
-                        <?php echo profileText($currentUser['city'] ?: 'Not added yet'); ?>
+                        <?php echo profileText(
+                            $currentUser['city'] ?: 'Not added yet'
+                        ); ?>
                     </p>
                 </div>
 
@@ -151,13 +214,55 @@ function profileText($value) {
 
             <div class="profile-actions">
 
-                <a href="editProfile.php" class="profile-button">
-                    Edit Profile
-                </a>
+                <?php if ($isOwnProfile): ?>
 
-                <a href="courses/myCourses.php" class="profile-button-secondary">
-                    My Courses
-                </a>
+                    <a href="editProfile.php" class="profile-button">
+                        Edit Profile
+                    </a>
+
+                    <a href="courses/myCourses.php"
+                       class="profile-button-secondary">
+                        My Courses
+                    </a>
+
+                <?php else: ?>
+
+                    <form
+                        action="profile.php?userID=<?php echo (int) $profileID; ?>"
+                        method="POST"
+                    >
+
+                        <input
+                            type="hidden"
+                            name="csrf_token"
+                            value="<?php echo profileText(csrf_token()); ?>"
+                        >
+
+                        <?php if ($isFollowing): ?>
+
+                            <button
+                                type="submit"
+                                name="unfollowUser"
+                                class="profile-button-secondary"
+                            >
+                                Unfollow
+                            </button>
+
+                        <?php else: ?>
+
+                            <button
+                                type="submit"
+                                name="followUser"
+                                class="profile-button"
+                            >
+                                Follow
+                            </button>
+
+                        <?php endif; ?>
+
+                    </form>
+
+                <?php endif; ?>
 
             </div>
 
@@ -169,11 +274,17 @@ function profileText($value) {
 
                 <div>
                     <p class="profile-eyebrow">
-                        MY CREATIONS
+                        <?php echo $isOwnProfile
+                            ? 'MY CREATIONS'
+                            : 'COMMUNITY CREATIONS'; ?>
                     </p>
 
                     <h2>
-                        My <span>Posts.</span>
+                        <?php if ($isOwnProfile): ?>
+                            My <span>Posts.</span>
+                        <?php else: ?>
+                            User <span>Posts.</span>
+                        <?php endif; ?>
                     </h2>
                 </div>
 
@@ -190,12 +301,20 @@ function profileText($value) {
                     <h3>No posts yet.</h3>
 
                     <p>
-                        Share your first beauty creation with the community.
+                        <?php if ($isOwnProfile): ?>
+                            Share your first beauty creation with the community.
+                        <?php else: ?>
+                            This user has not shared any posts yet.
+                        <?php endif; ?>
                     </p>
 
-                    <a href="createPost.php" class="profile-button">
-                        Create a Post
-                    </a>
+                    <?php if ($isOwnProfile): ?>
+
+                        <a href="createPost.php" class="profile-button">
+                            Create a Post
+                        </a>
+
+                    <?php endif; ?>
 
                 </div>
 
@@ -207,7 +326,7 @@ function profileText($value) {
 
                         <article class="profile-post-card">
 
-                            <a href="post.php?postID=<?php echo (int)$post['postID']; ?>">
+                            <a href="post.php?postID=<?php echo (int) $post['postID']; ?>">
 
                                 <?php if (!empty($post['file'])): ?>
 
@@ -237,8 +356,10 @@ function profileText($value) {
                                     <?php echo profileText($post['caption']); ?>
                                 </p>
 
-                                <a href="post.php?postID=<?php echo (int)$post['postID']; ?>"
-                                   class="profile-view-post">
+                                <a
+                                    href="post.php?postID=<?php echo (int) $post['postID']; ?>"
+                                    class="profile-view-post"
+                                >
                                     View Post
                                 </a>
 

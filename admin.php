@@ -22,6 +22,7 @@ require_once 'dbcon.php';
 require_once 'classes/Post.php';
 require_once 'classes/User.php';
 require_once 'classes/Course.php';
+require_once 'classes/Report.php';
 
 // Connect to database
 $database = new Database();
@@ -31,6 +32,7 @@ $dbCon = $database->connect();
 $postObject = new Post($dbCon);
 $userObject = new User($dbCon);
 $courseObject = new Course($dbCon);
+$reportObject = new Report($dbCon);
 
 $courses = $courseObject->getAllCourses();
 
@@ -102,6 +104,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $userObject->setBlockedStatus($userID, $isBlocked);
     }
 
+    // Update a report status
+    if (isset($_POST['updateReport'])) {
+
+        $reportID = filter_input(
+            INPUT_POST,
+            'reportID',
+            FILTER_VALIDATE_INT
+        );
+
+        $status = $_POST['status'] ?? '';
+
+        if (!$reportID) {
+            die("Invalid report ID.");
+        }
+
+        if (!$reportObject->updateStatus($reportID, $status)) {
+            die("Could not update report status.");
+        }
+    }
+
     header("Location: admin.php");
     exit();
 }
@@ -122,6 +144,18 @@ $totalUsers = $userObject->countUsers();
 
 // Get all users
 $users = $userObject->getAllUsers();
+
+// Get all reports
+$reports = $reportObject->getReports();
+
+// Count pending reports
+$pendingReports = 0;
+
+foreach ($reports as $report) {
+    if ($report['status'] === 'Pending') {
+        $pendingReports++;
+    }
+}
 
 // Get search and role filters
 $search = trim($_GET['search'] ?? '');
@@ -219,6 +253,33 @@ function adminText($value) {
             font-size: 14px;
             margin-bottom: 15px;
         }
+
+        .admin-report-status {
+            padding: 7px 10px;
+            background: #e9eddf;
+            display: inline-block;
+            font-size: 13px;
+        }
+
+        .admin-report-form {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .admin-report-form select {
+            padding: 9px;
+            border: 1px solid #d8dbd2;
+            background: white;
+            font: inherit;
+            font-size: 13px;
+        }
+
+        .admin-report-reason {
+            max-width: 250px;
+            overflow-wrap: anywhere;
+        }
     </style>
 
 </head>
@@ -259,7 +320,7 @@ function adminText($value) {
             </h1>
 
             <p>
-                Manage users, posts and community activity.
+                Manage users, posts, courses and community reports.
             </p>
 
         </div>
@@ -285,6 +346,13 @@ function adminText($value) {
                 <span>Total Courses</span>
                 <strong>
                     <?php echo adminText($totalCourses); ?>
+                </strong>
+            </div>
+
+            <div class="admin-stat-card">
+                <span>Pending Reports</span>
+                <strong>
+                    <?php echo (int) $pendingReports; ?>
                 </strong>
             </div>
 
@@ -646,6 +714,152 @@ function adminText($value) {
                             </tr>
 
                         <?php endforeach; ?>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- Reports section -->
+        <section class="admin-section">
+
+            <h2>
+                Reported <span class="serif">Posts.</span>
+            </h2>
+
+            <p class="admin-filter-count">
+                <?php echo count($reports); ?> total report(s),
+                <?php echo (int) $pendingReports; ?> pending
+            </p>
+
+            <div class="admin-table-wrapper">
+
+                <table class="admin-table">
+
+                    <thead>
+                        <tr>
+                            <th>Report ID</th>
+                            <th>Post ID</th>
+                            <th>Reported By</th>
+                            <th>Reason</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <?php if (empty($reports)): ?>
+
+                            <tr>
+                                <td colspan="7">
+                                    No reports have been submitted yet.
+                                </td>
+                            </tr>
+
+                        <?php else: ?>
+
+                            <?php foreach ($reports as $report): ?>
+
+                                <tr>
+
+                                    <td>
+                                        <?php echo (int) $report['reportID']; ?>
+                                    </td>
+
+                                    <td>
+                                        <?php echo (int) $report['postID']; ?>
+                                    </td>
+
+                                    <td>
+                                        <?php echo adminText($report['username']); ?>
+                                    </td>
+
+                                    <td class="admin-report-reason">
+                                        <?php echo adminText($report['reason']); ?>
+                                    </td>
+
+                                    <td>
+                                        <?php echo adminText($report['createdAt']); ?>
+                                    </td>
+
+                                    <td>
+                                        <span class="admin-report-status">
+                                            <?php echo adminText($report['status']); ?>
+                                        </span>
+                                    </td>
+
+                                    <td>
+
+                                        <div class="admin-actions">
+
+                                            <a
+                                                href="post.php?postID=<?php echo (int) $report['postID']; ?>"
+                                                class="admin-btn admin-btn-secondary"
+                                            >
+                                                View Post
+                                            </a>
+
+                                            <form
+                                                action="admin.php"
+                                                method="POST"
+                                                class="admin-report-form"
+                                            >
+
+                                                <input
+                                                    type="hidden"
+                                                    name="reportID"
+                                                    value="<?php echo (int) $report['reportID']; ?>"
+                                                >
+
+                                                <input
+                                                    type="hidden"
+                                                    name="csrf_token"
+                                                    value="<?php echo adminText(csrf_token()); ?>"
+                                                >
+
+                                                <select name="status" aria-label="Report status">
+
+                                                    <option value="Pending"
+                                                        <?php if ($report['status'] === 'Pending') echo 'selected'; ?>>
+                                                        Pending
+                                                    </option>
+
+                                                    <option value="Reviewed"
+                                                        <?php if ($report['status'] === 'Reviewed') echo 'selected'; ?>>
+                                                        Reviewed
+                                                    </option>
+
+                                                    <option value="Dismissed"
+                                                        <?php if ($report['status'] === 'Dismissed') echo 'selected'; ?>>
+                                                        Dismissed
+                                                    </option>
+
+                                                </select>
+
+                                                <button
+                                                    type="submit"
+                                                    name="updateReport"
+                                                    class="admin-btn admin-btn-secondary"
+                                                >
+                                                    Update
+                                                </button>
+
+                                            </form>
+
+                                        </div>
+
+                                    </td>
+
+                                </tr>
+
+                            <?php endforeach; ?>
+
+                        <?php endif; ?>
 
                     </tbody>
 

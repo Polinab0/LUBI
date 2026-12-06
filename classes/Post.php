@@ -26,12 +26,12 @@ class Post {
         $query->bindParam(':categoryID', $categoryID);
         $query->bindParam(':caption', $caption);
 
-
         $query->execute();
 
         // Return the ID of the new post
         return $this->dbCon->lastInsertId();
     }
+
 
     public function addMedia(
         $postID,
@@ -152,131 +152,136 @@ class Post {
         return $result['likeCount'];
     }
 
-// Get posts by category
-public function getPostsByCategory($categoryID) {
 
-    $query = $this->dbCon->prepare(
-        "SELECT
-            post.postID,
-            post.caption,
-            post.createdAt,
-            user.username,
-            category.name AS categoryName,
-            media.file,
-            media.type
-        FROM post
-        JOIN user
-            ON post.userID = user.userID
-        JOIN category
-            ON post.categoryID = category.categoryID
-        LEFT JOIN media
-            ON post.postID = media.postID
-        WHERE post.categoryID = :categoryID
-        ORDER BY post.createdAt DESC"
-    );
+    // Get posts by category
+    public function getPostsByCategory($categoryID) {
 
-    $query->bindParam(':categoryID', $categoryID);
-
-    $query->execute();
-
-    return $query->fetchAll(PDO::FETCH_ASSOC);
-}
-
-public function getNewestPosts($limit = 4) {
-
-    $query = $this->dbCon->prepare(
-        "SELECT
-            post.postID,
-            post.userID,
-            post.caption,
-            post.createdAt,
-            user.username,
-            category.name AS categoryName,
-            media.file,
-            media.type
-        FROM post
-        JOIN user
-            ON post.userID = user.userID
-        JOIN category
-            ON post.categoryID = category.categoryID
-        LEFT JOIN media
-            ON post.postID = media.postID
-        ORDER BY post.createdAt DESC
-        LIMIT :limit"
-    );
-
-    // Bind the limit as an integer
-    $query->bindValue(
-        ':limit',
-        $limit,
-        PDO::PARAM_INT
-    );
-
-    $query->execute();
-
-    return $query->fetchAll(PDO::FETCH_ASSOC);
-}
-
-public function deletePost($postID) {
-
-    try {
-
-        $this->dbCon->beginTransaction();
-
-        // Delete saved posts
         $query = $this->dbCon->prepare(
-            "DELETE FROM saved_post
-            WHERE postID = :postID"
+            "SELECT
+                post.postID,
+                post.userID,
+                post.caption,
+                post.createdAt,
+                user.username,
+                category.name AS categoryName,
+                media.file,
+                media.type
+            FROM post
+            JOIN user
+                ON post.userID = user.userID
+            JOIN category
+                ON post.categoryID = category.categoryID
+            LEFT JOIN media
+                ON post.postID = media.postID
+            WHERE post.categoryID = :categoryID
+            ORDER BY post.createdAt DESC"
         );
-        $query->bindParam(':postID', $postID);
+
+        $query->bindParam(':categoryID', $categoryID);
+
         $query->execute();
 
-        // Delete likes
-        $query = $this->dbCon->prepare(
-            "DELETE FROM post_like
-            WHERE postID = :postID"
-        );
-        $query->bindParam(':postID', $postID);
-        $query->execute();
-
-        // Delete comments
-        $query = $this->dbCon->prepare(
-            "DELETE FROM comment
-            WHERE postID = :postID"
-        );
-        $query->bindParam(':postID', $postID);
-        $query->execute();
-
-        // Delete media
-        $query = $this->dbCon->prepare(
-            "DELETE FROM media
-            WHERE postID = :postID"
-        );
-        $query->bindParam(':postID', $postID);
-        $query->execute();
-
-        // Delete the post
-        $query = $this->dbCon->prepare(
-            "DELETE FROM post
-            WHERE postID = :postID"
-        );
-        $query->bindParam(':postID', $postID);
-        $query->execute();
-
-        $this->dbCon->commit();
-
-        return true;
-
-    } catch (Exception $error) {
-
-        // Undo all changes if something fails
-        if ($this->dbCon->inTransaction()) {
-            $this->dbCon->rollBack();
-        }
-
-        return false;
+        return $query->fetchAll(PDO::FETCH_ASSOC);
     }
-}
+
+
+    public function getNewestPosts($limit = 4) {
+
+        $query = $this->dbCon->prepare(
+            "SELECT
+                post.postID,
+                post.userID,
+                post.caption,
+                post.createdAt,
+                user.username,
+                category.name AS categoryName,
+                media.file,
+                media.type
+            FROM post
+            JOIN user
+                ON post.userID = user.userID
+            JOIN category
+                ON post.categoryID = category.categoryID
+            LEFT JOIN media
+                ON post.postID = media.postID
+            ORDER BY post.createdAt DESC
+            LIMIT :limit"
+        );
+
+        // Bind the limit as an integer
+        $query->bindValue(
+            ':limit',
+            $limit,
+            PDO::PARAM_INT
+        );
+
+        $query->execute();
+
+        return $query->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+
+    public function deletePost($postID) {
+
+        try {
+
+            $this->dbCon->beginTransaction();
+
+            // Delete saved posts
+            $query = $this->dbCon->prepare(
+                "DELETE FROM saved_post
+                WHERE postID = :postID"
+            );
+            $query->bindParam(':postID', $postID);
+            $query->execute();
+
+            // Delete likes
+            $query = $this->dbCon->prepare(
+                "DELETE FROM post_like
+                WHERE postID = :postID"
+            );
+            $query->bindParam(':postID', $postID);
+            $query->execute();
+
+            // Delete comments
+            $query = $this->dbCon->prepare(
+                "DELETE FROM comment
+                WHERE postID = :postID"
+            );
+            $query->bindParam(':postID', $postID);
+            $query->execute();
+
+            // Delete media
+            $query = $this->dbCon->prepare(
+                "DELETE FROM media
+                WHERE postID = :postID"
+            );
+            $query->bindParam(':postID', $postID);
+            $query->execute();
+
+            // Delete the post
+            $query = $this->dbCon->prepare(
+                "DELETE FROM post
+                WHERE postID = :postID"
+            );
+            $query->bindParam(':postID', $postID);
+            $query->execute();
+
+            $this->dbCon->commit();
+
+            return true;
+
+        } catch (Exception $error) {
+
+            // Undo all changes if something fails
+            if ($this->dbCon->inTransaction()) {
+                $this->dbCon->rollBack();
+            }
+
+            return false;
+        }
+    }
+
 
     // Update the caption of a post
     // Only the owner can edit their post
@@ -304,6 +309,4 @@ public function deletePost($postID) {
         return $query->execute();
     }
 
-
 }
-

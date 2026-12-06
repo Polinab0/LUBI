@@ -1,3 +1,4 @@
+
 <?php
 
 // Include session functions
@@ -18,7 +19,7 @@ $userID = $_SESSION['userID'];
 
 // Get only posts saved by this user
 $query = $dbCon->prepare(
-    "SELECT post.postID, post.caption, user.username,
+    "SELECT post.postID, post.userID, post.caption, user.username,
             category.name AS categoryName, media.file
      FROM saved_post
      JOIN post ON saved_post.postID = post.postID
@@ -142,6 +143,15 @@ function savedText($value) {
             color: #252720;
         }
 
+        .saved-card-top strong a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .saved-card-top strong a:hover {
+            text-decoration: underline;
+        }
+
         .saved-category {
             background: #e9eddf;
             color: #444c39;
@@ -169,6 +179,10 @@ function savedText($value) {
         .saved-card-actions {
             padding-top: 18px;
             border-top: 1px solid #e8e9e3;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
         }
 
         .saved-view-button {
@@ -184,6 +198,22 @@ function savedText($value) {
 
         .saved-view-button:hover {
             background: #41483a;
+        }
+
+        .saved-unsave-button {
+            display: inline-block;
+            padding: 12px 22px;
+            background: #e8eddf;
+            border: 1px solid #d6dbcb;
+            color: #242820;
+            font: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .saved-unsave-button:hover {
+            background: #d8e1ca;
         }
 
         .saved-empty {
@@ -294,7 +324,9 @@ function savedText($value) {
                         <div class="saved-card-top">
 
                             <strong>
-                                <?php echo savedText($post['username']); ?>
+                                <a href="profile.php?userID=<?php echo (int) $post['userID']; ?>">
+                                    <?php echo savedText($post['username']); ?>
+                                </a>
                             </strong>
 
                             <span class="saved-category">
@@ -325,6 +357,30 @@ function savedText($value) {
                             >
                                 View Post
                             </a>
+
+                            <!-- Unsave post -->
+                            <form action="savePost.php" method="post">
+
+                                <input
+                                    type="hidden"
+                                    name="postID"
+                                    value="<?php echo (int) $post['postID']; ?>"
+                                >
+
+                                <input
+                                    type="hidden"
+                                    name="csrf_token"
+                                    value="<?php echo savedText(csrf_token()); ?>"
+                                >
+
+                                <button
+                                    type="submit"
+                                    class="saved-unsave-button"
+                                >
+                                    Unsave Post
+                                </button>
+
+                            </form>
 
                         </div>
 

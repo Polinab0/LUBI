@@ -1,30 +1,25 @@
-<?php
 
+<?php
 
 require_once "includes/session.php";
 
 confirm_logged_in();
 
 require_once "dbcon.php";
-
 require_once "classes/Post.php";
-
 require_once "classes/Comment.php";
 
 $database = new Database();
-
 $dbCon = $database->connect();
 
 // Create objects
 $postObject = new Post($dbCon);
 $commentObject = new Comment($dbCon);
 
-
 // Check if the like button was pressed
 if (isset($_POST['like'])) {
 
     $postID = $_POST['postID'];
-
     $userID = $_SESSION['userID'];
 
     $postObject->likePost(
@@ -36,15 +31,11 @@ if (isset($_POST['like'])) {
     exit();
 }
 
-
-
 // Check if a comment was submitted
 if (isset($_POST['addComment'])) {
 
     $postID = $_POST['postID'];
-
     $commentText = $_POST['commentText'];
-
     $userID = $_SESSION['userID'];
 
     $commentObject->addComment(
@@ -57,7 +48,6 @@ if (isset($_POST['addComment'])) {
     exit();
 }
 
-
 // Get all categories from the database
 $categoryQuery = $dbCon->prepare(
     "SELECT * FROM category"
@@ -66,7 +56,6 @@ $categoryQuery = $dbCon->prepare(
 $categoryQuery->execute();
 
 $categories = $categoryQuery->fetchAll(PDO::FETCH_ASSOC);
-
 
 // Check if a category was selected
 if (isset($_GET['categoryID'])) {
@@ -111,7 +100,6 @@ $newestPosts = $postObject->getNewestPosts();
 
 <body>
 
-
 <!-- Header -->
 
 <header class="header">
@@ -122,7 +110,6 @@ $newestPosts = $postObject->getNewestPosts();
     >
         LUBI<span class="wordmark-dot">.</span>
     </a>
-
 
     <nav class="main-nav">
 
@@ -143,10 +130,9 @@ $newestPosts = $postObject->getNewestPosts();
 
     </nav>
 
-
     <div class="header-right">
 
-    <a href="saved.php">
+        <a href="saved.php">
             Saved
         </a>
 
@@ -162,15 +148,11 @@ $newestPosts = $postObject->getNewestPosts();
 
 </header>
 
-
-
 <main>
-
 
     <!-- Hero -->
 
     <section class="home-hero page-container">
-
 
         <div class="hero-copy">
 
@@ -188,7 +170,6 @@ $newestPosts = $postObject->getNewestPosts();
 
             </div>
 
-
             <h1>
 
                 Beauty is<br>
@@ -204,7 +185,6 @@ $newestPosts = $postObject->getNewestPosts();
 
             </h1>
 
-
             <div class="hero-bottom">
 
                 <p>
@@ -213,7 +193,6 @@ $newestPosts = $postObject->getNewestPosts();
                     Discover work that moves you.
                     Learn from those who make it.
                 </p>
-
 
                 <a
                     href="#discover-feed"
@@ -226,8 +205,6 @@ $newestPosts = $postObject->getNewestPosts();
 
         </div>
 
-
-
         <div class="hero-visual">
 
             <?php if (!empty($posts) && !empty($posts[0]['file'])) { ?>
@@ -238,7 +215,6 @@ $newestPosts = $postObject->getNewestPosts();
                 >
 
             <?php } ?>
-
 
             <div class="hero-image-label">
 
@@ -258,19 +234,13 @@ $newestPosts = $postObject->getNewestPosts();
 
             </div>
 
-
             <span class="vertical-caption">
-
                 CREATE · LEARN · GROW · IN BEAUTY
-
             </span>
 
         </div>
 
-
     </section>
-
-
 
     <!-- Category navigation -->
 
@@ -279,48 +249,41 @@ $newestPosts = $postObject->getNewestPosts();
         <div class="category-nav">
 
             <div class="category-label">
-
                 Explore by craft
-
             </div>
-
 
             <div class="category-list">
 
-             <a
-                 href="index.php"
-                 class="<?php echo !isset($_GET['categoryID']) ? 'active' : ''; ?>"
-             >
-                 All
-               </a>
+                <a
+                    href="index.php"
+                    class="<?php echo !isset($_GET['categoryID']) ? 'active' : ''; ?>"
+                >
+                    All
+                </a>
 
-            <?php foreach ($categories as $category) { ?>
+                <?php foreach ($categories as $category) { ?>
 
-              <a
-                  href="index.php?categoryID=<?php echo $category['categoryID']; ?>"
-                  class="
-                      <?php
-                      if (
-                          isset($_GET['categoryID']) &&
-                          $_GET['categoryID'] == $category['categoryID']
-                      ) {
-                          echo 'active';
-                      }
-                      ?>
-                  "
-              >
-                     <?php echo htmlspecialchars($category['name'], ENT_QUOTES, 'UTF-8'); ?>
-                     </a>
+                    <a
+                        href="index.php?categoryID=<?php echo $category['categoryID']; ?>"
+                        class="<?php
+                            if (
+                                isset($_GET['categoryID']) &&
+                                $_GET['categoryID'] == $category['categoryID']
+                            ) {
+                                echo 'active';
+                            }
+                        ?>"
+                    >
+                        <?php echo htmlspecialchars($category['name'], ENT_QUOTES, 'UTF-8'); ?>
+                    </a>
 
-    <?php } ?>
+                <?php } ?>
 
-</div>
+            </div>
 
         </div>
 
     </div>
-
-
 
     <!-- Feed -->
 
@@ -329,55 +292,41 @@ $newestPosts = $postObject->getNewestPosts();
         id="discover-feed"
     >
 
-
         <div class="section-heading">
 
             <div>
 
                 <div class="eyebrow">
-
                     01 / TRENDING WORK
-
                 </div>
 
-
                 <h2>
-
                     Made to
                     <span class="serif">
                         inspire.
                     </span>
-
                 </h2>
 
             </div>
 
-
             <div class="section-heading-side">
 
                 <p>
-
                     Fresh perspectives,
                     new techniques,
                     and the work worth
                     looking at twice.
-
                 </p>
 
             </div>
 
         </div>
 
-
-
         <div class="editorial-grid">
-
 
             <?php foreach ($posts as $post) { ?>
 
-
                 <article class="post-card">
-
 
                     <?php if (!empty($post['file'])) { ?>
 
@@ -395,7 +344,6 @@ $newestPosts = $postObject->getNewestPosts();
 
                     <?php } ?>
 
-
                     <div class="post-card-meta">
 
                         <span>
@@ -404,12 +352,13 @@ $newestPosts = $postObject->getNewestPosts();
 
                             /
 
-                            <?php echo htmlspecialchars($post['username'], ENT_QUOTES, 'UTF-8'); ?>
+                            <a href="profile.php?userID=<?php echo (int)$post['userID']; ?>">
+                                <?php echo htmlspecialchars($post['username'], ENT_QUOTES, 'UTF-8'); ?>
+                            </a>
 
                         </span>
 
                     </div>
-
 
                     <a
                         href="post.php?postID=<?php echo $post['postID']; ?>"
@@ -423,7 +372,6 @@ $newestPosts = $postObject->getNewestPosts();
                         </span>
 
                     </a>
-
 
                     <?php
 
@@ -439,7 +387,6 @@ $newestPosts = $postObject->getNewestPosts();
 
                     ?>
 
-
                     <div class="post-stats">
 
                         <span>
@@ -452,199 +399,193 @@ $newestPosts = $postObject->getNewestPosts();
 
                     </div>
 
-
                 </article>
-
 
             <?php } ?>
 
-
         </div>
-
 
     </section>
 
+    <!-- Latest comments -->
 
-   <!-- Latest comments -->
+    <section class="latest-comments-section page-container">
 
-<section class="latest-comments-section page-container">
+        <div class="section-heading">
 
-    <div class="section-heading">
+            <div>
 
-        <div>
+                <div class="eyebrow">
+                    02 / LATEST COMMENTS
+                </div>
 
-            <div class="eyebrow">
-                02 / LATEST COMMENTS
+                <h2>
+                    What people
+                    <span class="serif">
+                        are saying.
+                    </span>
+                </h2>
+
             </div>
-
-            <h2>
-                What people
-                <span class="serif">
-                    are saying.
-                </span>
-            </h2>
 
         </div>
 
-    </div>
+        <div class="latest-comments-list">
 
+            <?php if (!empty($latestComments)) { ?>
 
-    <div class="latest-comments-list">
+                <?php foreach ($latestComments as $comment) { ?>
 
-        <?php if (!empty($latestComments)) { ?>
+                    <article class="latest-comment">
 
-            <?php foreach ($latestComments as $comment) { ?>
+                        <div class="latest-comment-user">
+                            <?php echo htmlspecialchars($comment['username'], ENT_QUOTES, 'UTF-8'); ?>
+                        </div>
 
-                <article class="latest-comment">
+                        <p>
+                            <?php echo htmlspecialchars($comment['text'], ENT_QUOTES, 'UTF-8'); ?>
+                        </p>
 
-                    <div class="latest-comment-user">
-                        <?php echo htmlspecialchars($comment['username'], ENT_QUOTES, 'UTF-8'); ?>
-                    </div>
+                        <a
+                            href="post.php?postID=<?php echo $comment['postID']; ?>"
+                        >
+                            View post →
+                        </a>
 
-                    <p>
-                        <?php echo htmlspecialchars($comment['text'], ENT_QUOTES, 'UTF-8'); ?>
-                    </p>
+                    </article>
 
-                    <a
-                        href="post.php?postID=<?php echo $comment['postID']; ?>"
-                    >
-                        View post →
-                    </a>
+                <?php } ?>
 
-                </article>
+            <?php } else { ?>
+
+                <p>No comments yet.</p>
 
             <?php } ?>
 
-        <?php } else { ?>
+        </div>
 
-            <p>No comments yet.</p>
+    </section>
 
-        <?php } ?>
+    <!-- Newest pictures -->
 
-    </div>
+    <section class="newest-pictures-section page-container">
 
-</section>
+        <div class="section-heading">
 
+            <div>
 
-<!-- Newest pictures -->
+                <div class="eyebrow">
+                    03 / NEWEST PICTURES
+                </div>
 
-<section class="newest-pictures-section page-container">
+                <h2>
+                    Fresh from
+                    <span class="serif">
+                        the community.
+                    </span>
+                </h2>
 
-    <div class="section-heading">
-
-        <div>
-
-            <div class="eyebrow">
-                03 / NEWEST PICTURES
             </div>
-
-            <h2>
-                Fresh from
-                <span class="serif">
-                    the community.
-                </span>
-            </h2>
 
         </div>
 
-    </div>
+        <div class="newest-pictures-grid">
 
+            <?php if (!empty($newestPosts)) { ?>
 
-    <div class="newest-pictures-grid">
+                <?php foreach ($newestPosts as $post) { ?>
 
-        <?php if (!empty($newestPosts)) { ?>
+                    <article class="newest-picture-card">
 
-            <?php foreach ($newestPosts as $post) { ?>
+                        <?php if (!empty($post['file'])) { ?>
 
-                <article class="newest-picture-card">
+                            <a
+                                href="post.php?postID=<?php echo $post['postID']; ?>"
+                            >
+                                <img
+                                    src="<?php echo htmlspecialchars($post['file'], ENT_QUOTES, 'UTF-8'); ?>"
+                                    alt="Newest beauty post"
+                                >
+                            </a>
 
-                    <?php if (!empty($post['file'])) { ?>
+                        <?php } ?>
+
+                        <div class="newest-picture-meta">
+
+                            <?php echo htmlspecialchars($post['categoryName'], ENT_QUOTES, 'UTF-8'); ?>
+
+                            /
+
+                            <a href="profile.php?userID=<?php echo (int)$post['userID']; ?>">
+                                <?php echo htmlspecialchars($post['username'], ENT_QUOTES, 'UTF-8'); ?>
+                            </a>
+
+                        </div>
 
                         <a
                             href="post.php?postID=<?php echo $post['postID']; ?>"
+                            class="newest-picture-title"
                         >
-                            <img
-                                src="<?php echo htmlspecialchars($post['file'], ENT_QUOTES, 'UTF-8'); ?>"
-                                alt="Newest beauty post"
-                            >
+                            <?php echo htmlspecialchars($post['caption'], ENT_QUOTES, 'UTF-8'); ?>
                         </a>
 
-                    <?php } ?>
+                    </article>
 
-                    <div class="newest-picture-meta">
+                <?php } ?>
 
-                        <?php echo htmlspecialchars($post['categoryName'], ENT_QUOTES, 'UTF-8'); ?>
+            <?php } else { ?>
 
-                        /
-
-                        <?php echo htmlspecialchars($post['username'], ENT_QUOTES, 'UTF-8'); ?>
-
-                    </div>
-
-                    <a
-                        href="post.php?postID=<?php echo $post['postID']; ?>"
-                        class="newest-picture-title"
-                    >
-                        <?php echo htmlspecialchars($post['caption'], ENT_QUOTES, 'UTF-8'); ?>
-                    </a>
-
-                </article>
+                <p>No posts yet.</p>
 
             <?php } ?>
 
-        <?php } else { ?>
+        </div>
 
-            <p>No posts yet.</p>
+    </section>
 
-        <?php } ?>
+    <!-- About LUBI -->
 
-    </div>
+    <section class="about-section page-container">
 
-</section>
+        <div class="about-grid">
 
+            <div class="about-label">
 
-<!-- About LUBI -->
+                <div class="eyebrow">
+                    04 / ABOUT LUBI
+                </div>
 
-<section class="about-section page-container">
-
-    <div class="about-grid">
-
-        <div class="about-label">
-            <div class="eyebrow">
-                04 / ABOUT LUBI
             </div>
+
+            <div class="about-content">
+
+                <h2>
+                    Create.
+                    <span class="serif">
+                        Learn.
+                    </span>
+                    Grow in beauty.
+                </h2>
+
+                <p>
+                    LUBI is a beauty platform where creators and learners
+                    can share work, discover inspiration and develop
+                    their skills in makeup, nails, hair, brows, lashes
+                    and skincare.
+                </p>
+
+                <p>
+                    Our goal is to turn inspiration into skills
+                    and skills into expertise.
+                </p>
+
+            </div>
+
         </div>
 
-        <div class="about-content">
-
-            <h2>
-                Create.
-                <span class="serif">
-                    Learn.
-                </span>
-                Grow in beauty.
-            </h2>
-
-            <p>
-                LUBI is a beauty platform where creators and learners
-                can share work, discover inspiration and develop
-                their skills in makeup, nails, hair, brows, lashes
-                and skincare.
-            </p>
-
-            <p>
-                Our goal is to turn inspiration into skills
-                and skills into expertise.
-            </p>
-
-        </div>
-
-    </div>
-
-</section>
+    </section>
 
 </main>
-
 
 </body>
 

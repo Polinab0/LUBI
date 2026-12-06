@@ -1,3 +1,4 @@
+
 <?php
 
 require_once "../includes/session.php";
@@ -348,8 +349,13 @@ function myCourseText($value) {
                 <h2>No courses yet.</h2>
 
                 <p>
-                    You haven't enrolled in any courses yet.
-                    Explore available courses and start learning!
+                    <?php if ($_SESSION['userType'] === 'professional'): ?>
+                        You haven't created any courses yet.
+                        Create your first course to share your skills!
+                    <?php else: ?>
+                        You haven't enrolled in any courses yet.
+                        Explore available courses and start learning!
+                    <?php endif; ?>
                 </p>
 
                 <a href="courses.php" class="my-courses-button">

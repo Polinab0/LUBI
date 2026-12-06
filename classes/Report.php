@@ -14,7 +14,8 @@ class Report {
 
         $reason = trim($reason);
 
-        if ($reason === '' || strlen($reason) > 255) {
+        // Check report reason
+        if ($reason === '' || mb_strlen($reason) > 255) {
             return false;
         }
 
@@ -39,11 +40,21 @@ class Report {
              VALUES (:userID, :postID, :reason)"
         );
 
-        return $query->execute([
-            ':userID' => $userID,
-            ':postID' => $postID,
-            ':reason' => $reason
-        ]);
+        try {
+            return $query->execute([
+                ':userID' => $userID,
+                ':postID' => $postID,
+                ':reason' => $reason
+            ]);
+        } catch (PDOException $e) {
+
+            // Prevent duplicate reports
+            if ($e->getCode() === '23000') {
+                return false;
+            }
+
+            throw $e;
+        }
     }
 
     // Get all reports for admin

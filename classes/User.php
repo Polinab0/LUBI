@@ -1,3 +1,4 @@
+
 <?php
 
 class User {
@@ -149,6 +150,7 @@ class User {
         return $query->execute();
     }
 
+
     // Count all users
     public function countUsers() {
 
@@ -161,6 +163,7 @@ class User {
         return $query->fetchColumn();
     }
 
+
     // Get all users
     public function getAllUsers() {
 
@@ -169,38 +172,97 @@ class User {
              FROM user"
         );
 
+        $query->execute();
 
-    $query->execute();
+        return $query->fetchAll(PDO::FETCH_ASSOC);
+    }
 
-    return $query->fetchAll(PDO::FETCH_ASSOC);
-}
 
-// Update blocked status
-public function setBlockedStatus(
-    $userID,
-    $isBlocked
-) {
-
-    $query = $this->dbCon->prepare(
-        "UPDATE user
-         SET isBlocked = :isBlocked
-         WHERE userID = :userID
-         AND userType != 'admin'"
-    );
-
-    $query->bindValue(
-        ':isBlocked',
-        $isBlocked,
-        PDO::PARAM_INT
-    );
-
-    $query->bindValue(
-        ':userID',
+    // Update blocked status
+    public function setBlockedStatus(
         $userID,
-        PDO::PARAM_INT
-    );
+        $isBlocked
+    ) {
 
-    return $query->execute();
-}
+        $query = $this->dbCon->prepare(
+            "UPDATE user
+             SET isBlocked = :isBlocked
+             WHERE userID = :userID
+             AND userType != 'admin'"
+        );
+
+        $query->bindValue(
+            ':isBlocked',
+            $isBlocked,
+            PDO::PARAM_INT
+        );
+
+        $query->bindValue(
+            ':userID',
+            $userID,
+            PDO::PARAM_INT
+        );
+
+        return $query->execute();
+    }
+
+
+    // Follow another user
+    public function followUser($followerID, $followingID) {
+
+        // Users cannot follow themselves
+        if ($followerID == $followingID) {
+            return false;
+        }
+
+        // Prevent duplicate follows
+        if ($this->isFollowing($followerID, $followingID)) {
+            return false;
+        }
+
+        $query = $this->dbCon->prepare(
+            "INSERT INTO follow (followerID, followingID)
+             VALUES (:followerID, :followingID)"
+        );
+
+        return $query->execute([
+            ':followerID' => $followerID,
+            ':followingID' => $followingID
+        ]);
+    }
+
+
+    // Unfollow a user
+    public function unfollowUser($followerID, $followingID) {
+
+        $query = $this->dbCon->prepare(
+            "DELETE FROM follow
+             WHERE followerID = :followerID
+             AND followingID = :followingID"
+        );
+
+        return $query->execute([
+            ':followerID' => $followerID,
+            ':followingID' => $followingID
+        ]);
+    }
+
+
+    // Check if a user is following another user
+    public function isFollowing($followerID, $followingID) {
+
+        $query = $this->dbCon->prepare(
+            "SELECT followerID FROM follow
+             WHERE followerID = :followerID
+             AND followingID = :followingID"
+        );
+
+        $query->execute([
+            ':followerID' => $followerID,
+            ':followingID' => $followingID
+        ]);
+
+        return $query->fetch(PDO::FETCH_ASSOC) !== false;
+    }
 
 }
