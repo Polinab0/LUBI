@@ -1,19 +1,13 @@
 <?php
 
 // Include the session functions
-require_once "includes/session.php";
+require_once "../includes/session.php";
 
-// Check if the user is logged in
 confirm_logged_in();
 
-// Include the database connection
-require_once "dbcon.php";
-
-// Include the User class
-require_once "classes/User.php";
-
-// Include the Post class
-require_once "classes/Post.php";
+require_once "../dbcon.php";
+require_once "../classes/User.php";
+require_once "../classes/Post.php";
 
 // Create the Database object
 $database = new Database();
@@ -63,7 +57,7 @@ function profileText($value) {
 
     <title>LUBI - My Profile</title>
 
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="../css/style.css">
 </head>
 
 <body class="profile-page">
@@ -72,11 +66,11 @@ function profileText($value) {
 
         <header class="profile-header">
 
-            <a href="index.php" class="profile-logo">
+            <a href="../index.php" class="profile-logo">
                 LUBI.
             </a>
 
-            <a href="index.php" class="profile-back">
+            <a href="../index.php" class="profile-back">
                 Back to Feed
             </a>
 
@@ -155,7 +149,7 @@ function profileText($value) {
                     Edit Profile
                 </a>
 
-                <a href="courses/myCourses.php" class="profile-button-secondary">
+                <a href="../courses/myCourses.php" class="profile-button-secondary">
                     My Courses
                 </a>
 
@@ -193,7 +187,7 @@ function profileText($value) {
                         Share your first beauty creation with the community.
                     </p>
 
-                    <a href="posts/createPost.php" class="profile-button">
+                    <a href="../posts/createPost.php" class="profile-button">
                         Create a Post
                     </a>
 
@@ -207,11 +201,11 @@ function profileText($value) {
 
                         <article class="profile-post-card">
 
-                            <a href="posts/post.php?postID=<?php echo (int)$post['postID']; ?>">
+                            <a href="../posts/post.php?postID=<?php echo (int)$post['postID']; ?>">
                                 <?php if (!empty($post['file'])): ?>
 
                                     <img
-                                        src="<?php echo profileText($post['file']); ?>"
+                                        src="../<?php echo profileText($post['file']); ?>"
                                         alt="Post image"
                                         class="profile-post-image"
                                     >
@@ -236,10 +230,10 @@ function profileText($value) {
                                     <?php echo profileText($post['caption']); ?>
                                 </p>
 
-                                <a href="posts/post.php?postID=<?php echo (int)$post['postID']; ?>"
+                                <a href="../posts/post.php?postID=<?php echo (int)$post['postID']; ?>"
                                    class="profile-view-post">
                                     View Post
-                                </>
+                                </a>
 
                             </div>
 

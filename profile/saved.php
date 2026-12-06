@@ -1,13 +1,13 @@
 <?php
 
 // Include session functions
-require_once "includes/session.php";
+require_once "../includes/session.php";
 
 // Check if user is logged in
 confirm_logged_in();
 
 // Include database connection
-require_once "dbcon.php";
+require_once "../dbcon.php";
 
 // Connect to database
 $database = new Database();
@@ -57,7 +57,7 @@ function savedText($value) {
 
     <title>LUBI — Saved Posts</title>
 
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="../css/style.css">
 
     <link
         href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
@@ -225,13 +225,13 @@ function savedText($value) {
     <!-- LUBI Header -->
     <header class="header">
 
-        <a href="index.php" class="wordmark">
+        <a href="../index.php" class="wordmark">
             LUBI<span class="wordmark-dot">.</span>
         </a>
 
         <nav class="main-nav">
 
-            <a href="index.php">Home</a>
+            <a href="../index.php">Home</a>
             <a href="saved.php">Saved Posts</a>
             <a href="profile.php">My Profile</a>
 
@@ -240,14 +240,14 @@ function savedText($value) {
                 $_SESSION['userType'] === 'admin'
             ): ?>
 
-                <a href="admin.php">Admin Panel</a>
+                
 
             <?php endif; ?>
 
         </nav>
 
         <div class="header-right">
-            <a href="auth/logout.php" class="button-dark">
+            <a href="../auth/logout.php" class="button-dark">
                 Logout
             </a>
         </div>
@@ -256,7 +256,7 @@ function savedText($value) {
 
     <main class="saved-page">
 
-        <a href="index.php" class="saved-back">
+        <a href="../index.php" class="saved-back">
             ← Back to Home
         </a>
 
@@ -306,7 +306,7 @@ function savedText($value) {
                         <?php if (!empty($post['file'])): ?>
 
                             <img
-                                src="<?php echo savedText($post['file']); ?>"
+                                src="../<?php echo savedText($post['file']); ?>"
                                 alt="Saved post image"
                                 class="saved-card-image"
                             >
@@ -320,11 +320,11 @@ function savedText($value) {
                         <div class="saved-card-actions">
 
                             <a
-                                href="posts/post.php?postID=<?php echo (int)$post['postID']; ?>"
+                                href="../posts/post.php?postID=<?php echo (int)$post['postID']; ?>"
                                 class="saved-view-button"
                             >
                                 View Post
-                            </>
+                            </a>
 
                         </div>
 
@@ -344,7 +344,7 @@ function savedText($value) {
                     Explore the community and save posts that inspire you.
                 </p>
 
-                <a href="index.php" class="saved-view-button">
+                <a href="../index.php" class="saved-view-button">
                     Explore Posts
                 </a>
 

@@ -1,14 +1,14 @@
 <?php
 
 // Include session functions
-require_once "includes/session.php";
+require_once "../includes/session.php";
 
 // Check if user is logged in
 confirm_logged_in();
 
 // Include database and User class
-require_once "dbcon.php";
-require_once "classes/User.php";
+require_once "../dbcon.php";
+require_once "../classes/User.php";
 
 // Connect to database
 $database = new Database();
@@ -100,7 +100,7 @@ function editProfileText($value) {
 
     <title>LUBI — Edit Profile</title>
 
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="../css/style.css">
 
     <link
         href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
@@ -286,12 +286,12 @@ function editProfileText($value) {
     <!-- LUBI Header -->
     <header class="header">
 
-        <a href="index.php" class="wordmark">
+        <a href="../index.php" class="wordmark">
             LUBI<span class="wordmark-dot">.</span>
         </a>
 
         <nav class="main-nav">
-            <a href="index.php">Home</a>
+            <a href="../index.php">Home</a>
             <a href="saved.php">Saved Posts</a>
             <a href="profile.php">My Profile</a>
 
@@ -299,12 +299,12 @@ function editProfileText($value) {
                 isset($_SESSION['userType']) &&
                 $_SESSION['userType'] === 'admin'
             ): ?>
-                <a href="admin.php">Admin Panel</a>
+                <a href="../admin.php">Admin Panel</a>
             <?php endif; ?>
         </nav>
 
         <div class="header-right">
-            <a href="auth/logout.php" class="button-dark">
+            <a href="../auth/logout.php" class="button-dark">
                 Logout
             </a>
         </div>

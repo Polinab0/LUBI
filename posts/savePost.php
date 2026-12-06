@@ -88,5 +88,5 @@ $query->execute([
 ]);
 
 // Redirect to Saved Posts page
-header("Location: ../saved.php");
+header("Location: ../profile/saved.php");
 exit();
