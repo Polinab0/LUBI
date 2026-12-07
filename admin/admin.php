@@ -176,50 +176,12 @@ function adminText($value) {
     <title>LUBI Admin Panel</title>
 
     <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/admin.css">
 
     <link
         href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
         rel="stylesheet"
     >
-
-    <style>
-        .admin-user-search {
-            display: flex;
-            gap: 12px;
-            flex-wrap: wrap;
-            align-items: center;
-            margin: 20px 0;
-        }
-
-        .admin-user-search input,
-        .admin-user-search select {
-            padding: 12px;
-            border: 1px solid #d8dbd2;
-            background: white;
-            color: #252820;
-            font-size: 14px;
-        }
-
-        .admin-user-search input {
-            flex: 2;
-            min-width: 200px;
-        }
-
-        .admin-user-search select {
-            flex: 1;
-            min-width: 150px;
-        }
-
-        .admin-user-search button {
-            cursor: pointer;
-        }
-
-        .admin-filter-count {
-            color: #74776e;
-            font-size: 14px;
-            margin-bottom: 15px;
-        }
-    </style>
 
 </head>
 
