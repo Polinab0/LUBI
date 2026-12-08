@@ -45,174 +45,12 @@ function myCourseText($value) {
     <title>LUBI — My Courses</title>
 
     <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/course.css">
 
     <link
         href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
         rel="stylesheet"
     >
-
-    <style>
-        .my-courses-page {
-            max-width: 1100px;
-            margin: 70px auto 110px;
-            padding: 0 24px;
-        }
-
-        .my-courses-back {
-            display: inline-block;
-            margin-bottom: 35px;
-            color: #51564b;
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: 600;
-        }
-
-        .my-courses-back:hover {
-            text-decoration: underline;
-        }
-
-        .my-courses-heading {
-            margin-bottom: 35px;
-        }
-
-        .my-courses-heading h1 {
-            font-size: clamp(38px, 6vw, 60px);
-            line-height: 1.15;
-            margin: 12px 0;
-            color: #22251f;
-        }
-
-        .my-courses-heading h1 em {
-            font-family: Georgia, serif;
-            font-weight: 400;
-        }
-
-        .my-courses-heading p {
-            color: #777a70;
-            font-size: 15px;
-            line-height: 1.7;
-        }
-
-        .my-courses-toolbar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 15px;
-            flex-wrap: wrap;
-            margin-bottom: 30px;
-        }
-
-        .my-courses-count {
-            display: inline-block;
-            padding: 12px 18px;
-            background: #e9eddf;
-            color: #444c39;
-            font-size: 13px;
-            font-weight: 700;
-        }
-
-        .my-courses-button {
-            display: inline-block;
-            padding: 14px 24px;
-            background: #242720;
-            border: 1px solid #242720;
-            color: #ffffff;
-            text-decoration: none;
-            font-size: 13px;
-            font-weight: 700;
-            text-align: center;
-        }
-
-        .my-courses-button:hover {
-            background: #41483a;
-        }
-
-        .my-courses-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 24px;
-        }
-
-        .my-course-card {
-            background: #ffffff;
-            border: 1px solid #e5e6df;
-            padding: 35px;
-        }
-
-        .my-course-category {
-            display: inline-block;
-            background: #e9eddf;
-            color: #444c39;
-            padding: 10px 16px;
-            font-size: 12px;
-            font-weight: 700;
-        }
-
-        .my-course-card h2 {
-            margin: 24px 0 12px;
-            font-size: 27px;
-            line-height: 1.3;
-            color: #252820;
-            overflow-wrap: anywhere;
-        }
-
-        .my-course-professional {
-            color: #777a70;
-            font-size: 14px;
-        }
-
-        .my-course-professional strong {
-            color: #343a30;
-        }
-
-        .my-course-description {
-            margin: 22px 0;
-            color: #53594e;
-            line-height: 1.8;
-            font-size: 15px;
-            overflow-wrap: anywhere;
-        }
-
-        .my-course-footer {
-            margin-top: 25px;
-            padding-top: 22px;
-            border-top: 1px solid #e8e9e3;
-        }
-
-        .my-courses-empty {
-            background: #e9ece3;
-            padding: 55px 30px;
-            text-align: center;
-        }
-
-        .my-courses-empty h2 {
-            margin: 0 0 15px;
-            font-size: 28px;
-            color: #252820;
-        }
-
-        .my-courses-empty p {
-            color: #777a70;
-            font-size: 15px;
-            line-height: 1.7;
-            margin-bottom: 25px;
-        }
-
-        @media (max-width: 700px) {
-            .my-courses-page {
-                margin-top: 40px;
-                padding: 0 16px;
-            }
-
-            .my-courses-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .my-course-card {
-                padding: 24px;
-            }
-        }
-    </style>
 
 </head>
 
@@ -229,15 +67,15 @@ function myCourseText($value) {
 
             <a href="../index.php">Home</a>
             <a href="courses.php">Courses</a>
-            <a href="../saved.php">Saved Posts</a>
-            <a href="../profile.php">My Profile</a>
+            <a href="../profile/saved.php">Saved Posts</a>
+            <a href="../profile/profile.php">My Profile</a>
 
             <?php if (
                 isset($_SESSION['userType']) &&
                 $_SESSION['userType'] === 'admin'
             ): ?>
 
-                <a href="../admin.php">Admin Panel</a>
+                <a href="../admin/admin.php">Admin Panel</a>
 
             <?php endif; ?>
 

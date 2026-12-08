@@ -120,11 +120,11 @@ $newestPosts = $postObject->getNewestPosts();
             Discover
         </a>
 
-        <a href="courses.php">
-            Learn
+        <a href="courses/courses.php">
+           Learn
         </a>
 
-        <a href="createPost.php">
+        <a href="posts/createPost.php">
             Create +
         </a>
 
@@ -132,11 +132,11 @@ $newestPosts = $postObject->getNewestPosts();
 
     <div class="header-right">
 
-        <a href="saved.php">
+        <a href="profile/saved.php">
             Saved
         </a>
 
-        <a href="profile.php">
+        <a href="profile/profile.php">
             <?php echo htmlspecialchars($_SESSION['username'], ENT_QUOTES, 'UTF-8'); ?>
         </a>
 
@@ -331,7 +331,7 @@ $newestPosts = $postObject->getNewestPosts();
                     <?php if (!empty($post['file'])) { ?>
 
                         <a
-                            href="post.php?postID=<?php echo $post['postID']; ?>"
+                            href="posts/post.php?postID=<?php echo $post['postID']; ?>"
                             class="post-image-button"
                         >
 
@@ -352,7 +352,7 @@ $newestPosts = $postObject->getNewestPosts();
 
                             /
 
-                            <a href="profile.php?userID=<?php echo (int)$post['userID']; ?>">
+                            <a href="profile/profile.php?userID=<?php echo (int)$post['userID']; ?>">
                                 <?php echo htmlspecialchars($post['username'], ENT_QUOTES, 'UTF-8'); ?>
                             </a>
 
@@ -361,7 +361,7 @@ $newestPosts = $postObject->getNewestPosts();
                     </div>
 
                     <a
-                        href="post.php?postID=<?php echo $post['postID']; ?>"
+                        href="posts/post.php?postID=<?php echo $post['postID']; ?>"
                         class="post-card-title"
                     >
 
@@ -447,7 +447,7 @@ $newestPosts = $postObject->getNewestPosts();
                         </p>
 
                         <a
-                            href="post.php?postID=<?php echo $comment['postID']; ?>"
+                            href="posts/post.php?postID=<?php echo $comment['postID']; ?>"
                         >
                             View post →
                         </a>
@@ -500,7 +500,7 @@ $newestPosts = $postObject->getNewestPosts();
                         <?php if (!empty($post['file'])) { ?>
 
                             <a
-                                href="post.php?postID=<?php echo $post['postID']; ?>"
+                                href="posts/post.php?postID=<?php echo $post['postID']; ?>"
                             >
                                 <img
                                     src="<?php echo htmlspecialchars($post['file'], ENT_QUOTES, 'UTF-8'); ?>"
@@ -516,14 +516,14 @@ $newestPosts = $postObject->getNewestPosts();
 
                             /
 
-                            <a href="profile.php?userID=<?php echo (int)$post['userID']; ?>">
+                            <a href="profile/profile.php?userID=<?php echo (int)$post['userID']; ?>">
                                 <?php echo htmlspecialchars($post['username'], ENT_QUOTES, 'UTF-8'); ?>
                             </a>
 
                         </div>
 
                         <a
-                            href="post.php?postID=<?php echo $post['postID']; ?>"
+                            href="posts/post.php?postID=<?php echo $post['postID']; ?>"
                             class="newest-picture-title"
                         >
                             <?php echo htmlspecialchars($post['caption'], ENT_QUOTES, 'UTF-8'); ?>

@@ -2,16 +2,15 @@
 <?php
 
 // Include session functions
-require_once "includes/session.php";
+require_once "../includes/session.php";
 
 // Check if user is logged in
 confirm_logged_in();
 
-// Include database and classes
-require_once "dbcon.php";
-require_once "classes/Post.php";
-require_once "classes/Comment.php";
-require_once "classes/Report.php";
+require_once "../dbcon.php";
+require_once "../classes/Post.php";
+require_once "../classes/Comment.php";
+require_once "../classes/Report.php";
 
 // Connect to database
 $database = new Database();
@@ -33,7 +32,7 @@ $postID = filter_input(
 );
 
 if (!$postID) {
-    header("Location: index.php");
+    header("Location: ../index.php");
     exit();
 }
 
@@ -83,7 +82,7 @@ if (isset($_POST['deletePost'])) {
 
     $postObject->deletePost($postID);
 
-    header("Location: index.php");
+    header("Location: ../index.php");
     exit();
 }
 
@@ -344,304 +343,13 @@ function postText($value) {
 
     <title>LUBI — Post</title>
 
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/posts.css">
 
     <link
         href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
         rel="stylesheet"
     >
-
-    <style>
-        .post-detail-page {
-            max-width: 900px;
-            margin: 70px auto 110px;
-            padding: 0 24px;
-        }
-
-        .post-detail-back {
-            display: inline-block;
-            margin-bottom: 35px;
-            color: #51564b;
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: 600;
-        }
-
-        .post-detail-back:hover {
-            text-decoration: underline;
-        }
-
-        .post-detail-heading {
-            margin-bottom: 32px;
-        }
-
-        .post-detail-heading h1 {
-            font-size: clamp(36px, 6vw, 58px);
-            line-height: 1.15;
-            margin: 12px 0;
-            color: #22251f;
-        }
-
-        .post-detail-heading h1 em {
-            font-family: Georgia, serif;
-            font-weight: 400;
-        }
-
-        .post-detail-heading p {
-            color: #777a70;
-            font-size: 15px;
-        }
-
-        .post-detail-card {
-            background: #ffffff;
-            border: 1px solid #e5e6df;
-            padding: 35px;
-            border-radius: 4px;
-        }
-
-        .post-detail-author {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-            flex-wrap: wrap;
-            margin-bottom: 25px;
-        }
-
-        .post-detail-author strong {
-            font-size: 20px;
-            color: #252720;
-        }
-
-        .post-detail-category {
-            background: #e9eddf;
-            color: #444c39;
-            padding: 9px 16px;
-            font-size: 12px;
-            font-weight: 700;
-            letter-spacing: 0.5px;
-        }
-
-        .post-detail-image {
-            display: block;
-            width: 100%;
-            max-height: 550px;
-            object-fit: contain;
-            background: #f1f1eb;
-            margin-bottom: 25px;
-        }
-
-        .post-detail-caption {
-            font-size: 17px;
-            line-height: 1.8;
-            color: #33362f;
-            margin-bottom: 28px;
-            overflow-wrap: anywhere;
-        }
-
-        .post-detail-actions {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 12px;
-            padding-top: 24px;
-            border-top: 1px solid #e8e9e3;
-        }
-
-        .post-detail-actions form {
-            margin: 0;
-        }
-
-        .post-detail-button {
-            display: inline-block;
-            padding: 12px 20px;
-            border: 1px solid #d6dbcb;
-            background: #e8eddf;
-            color: #242820;
-            font: inherit;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: background 0.2s;
-            text-decoration: none;
-        }
-
-        .post-detail-button:hover {
-            background: #d8e1ca;
-        }
-
-        .post-detail-button-dark {
-            background: #242720;
-            color: white;
-            border-color: #242720;
-        }
-
-        .post-detail-button-dark:hover {
-            background: #41483a;
-        }
-
-        .post-detail-button-danger {
-            background: #aa4c4c;
-            color: white;
-            border-color: #aa4c4c;
-        }
-
-        .post-detail-button-danger:hover {
-            background: #903939;
-        }
-
-        .post-detail-count {
-            margin: 0 12px 0 0;
-            color: #6d7268;
-            font-size: 14px;
-        }
-
-        .post-detail-comments {
-            margin-top: 35px;
-            padding: 35px;
-            background: #e9ebe2;
-        }
-
-        .post-detail-comments h2 {
-            margin: 0 0 10px;
-            font-size: 30px;
-            color: #252820;
-        }
-
-        .post-detail-comments h2 em {
-            font-family: Georgia, serif;
-            font-weight: 400;
-        }
-
-        .post-detail-comments > p {
-            color: #73786d;
-            font-size: 14px;
-            margin-bottom: 25px;
-        }
-
-        .post-detail-comment-form {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 30px;
-        }
-
-        .post-detail-comment-form input[type="text"] {
-            flex: 1;
-            min-width: 0;
-            padding: 14px 16px;
-            background: white;
-            border: 1px solid #d5d9ce;
-            border-radius: 0;
-            font: inherit;
-            font-size: 14px;
-        }
-
-        .post-detail-comment-form input[type="text"]:focus {
-            outline: 2px solid #a6b795;
-            outline-offset: 1px;
-        }
-
-        .post-detail-comment {
-            background: #fff;
-            padding: 20px;
-            margin-top: 12px;
-        }
-
-        .post-detail-comment strong {
-            display: block;
-            margin-bottom: 8px;
-            color: #262a23;
-        }
-
-        .post-detail-comment p {
-            margin: 0;
-            color: #53594e;
-            line-height: 1.6;
-            overflow-wrap: anywhere;
-        }
-
-        .post-detail-empty {
-            color: #767b70;
-            font-size: 14px;
-        }
-
-        .post-detail-edit-comment {
-            margin-top: 15px;
-        }
-
-        .post-detail-edit-comment input[type="text"] {
-            width: 100%;
-            box-sizing: border-box;
-            padding: 12px;
-            margin-bottom: 10px;
-            border: 1px solid #d5d9ce;
-            font: inherit;
-            font-size: 14px;
-        }
-
-        .post-detail-delete-comment {
-            margin-top: 10px;
-        }
-
-        /* NEW: Comment pagination */
-        .post-detail-pagination {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-top: 30px;
-        }
-
-        .post-detail-pagination a,
-        .post-detail-pagination span {
-            display: inline-block;
-            padding: 10px 15px;
-            border: 1px solid #d6dbcb;
-            background: white;
-            color: #242820;
-            font-size: 13px;
-            font-weight: 600;
-            text-decoration: none;
-        }
-
-        .post-detail-pagination a:hover {
-            background: #d8e1ca;
-        }
-
-        .post-detail-pagination .active {
-            background: #242720;
-            color: white;
-            border-color: #242720;
-        }
-
-        .post-detail-page-info {
-            text-align: center;
-            margin-top: 15px;
-            font-size: 13px;
-            color: #6d7268;
-        }
-
-        @media (max-width: 600px) {
-            .post-detail-page {
-                margin-top: 40px;
-                padding: 0 16px;
-            }
-
-            .post-detail-card,
-            .post-detail-comments {
-                padding: 22px;
-            }
-
-            .post-detail-comment-form {
-                flex-direction: column;
-            }
-
-            .post-detail-comment-form button {
-                width: 100%;
-            }
-        }
-    </style>
 
 </head>
 
@@ -650,24 +358,25 @@ function postText($value) {
     <!-- LUBI Header -->
     <header class="header">
 
-        <a href="index.php" class="wordmark">
+        <a href="../index.php" class="wordmark">
             LUBI<span class="wordmark-dot">.</span>
         </a>
 
         <nav class="main-nav">
-            <a href="index.php">Home</a>
-            <a href="saved.php">Saved Posts</a>
+
+            <a href="../index.php">Home</a>
+            <a href="../profile/saved.php">Saved Posts</a>
 
             <?php if (
                 isset($_SESSION['userType']) &&
                 $_SESSION['userType'] === 'admin'
             ): ?>
-                <a href="admin.php">Admin Panel</a>
+                <a href="../admin/admin.php">Admin Panel</a>
             <?php endif; ?>
         </nav>
 
         <div class="header-right">
-            <a href="auth/logout.php" class="button-dark">
+            <a href="../auth/logout.php" class="button-dark">
                 Logout
             </a>
         </div>
@@ -676,7 +385,7 @@ function postText($value) {
 
     <main class="post-detail-page">
 
-        <a href="index.php" class="post-detail-back">
+        <a href="../index.php" class="post-detail-back">
             ← Back to Feed
         </a>
 
@@ -713,7 +422,7 @@ function postText($value) {
                 <?php if (!empty($post['file'])): ?>
 
                     <img
-                        src="<?php echo postText($post['file']); ?>"
+                        src="../<?php echo postText($post['file']); ?>"
                         alt="Post image"
                         class="post-detail-image"
                     >

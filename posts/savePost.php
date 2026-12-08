@@ -1,13 +1,13 @@
 <?php
 
 // Include session functions
-require_once "includes/session.php";
+require_once "../includes/session.php";
 
 // Only logged in users can save posts
 confirm_logged_in();
 
 // Include database connection
-require_once "dbcon.php";
+require_once "../dbcon.php";
 
 // Connect to the database
 $database = new Database();
@@ -15,7 +15,7 @@ $dbCon = $database->connect();
 
 // Only allow POST requests
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header("Location: index.php");
+    header("Location: ../index.php");
     exit();
 }
 
@@ -88,5 +88,5 @@ $query->execute([
 ]);
 
 // Redirect to Saved Posts page
-header("Location: saved.php");
+header("Location: ../profile/saved.php");
 exit();
