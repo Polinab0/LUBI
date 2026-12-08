@@ -267,7 +267,21 @@ public function deletePost($postID) {
 
         return true;
 
-    } catch (Exception $error) {
+    // Delete reports for this post
+      $query = $this->dbCon->prepare(
+         "DELETE FROM post_report
+         WHERE postID = :postID"
+       );
+    $query->bindParam(':postID', $postID);
+    $query->execute();
+
+    // Delete saved posts
+      $query = $this->dbCon->prepare(
+         "DELETE FROM saved_post
+         WHERE postID = :postID"
+       );
+    $query->bindParam(':postID', $postID);
+    $query->execute();
 
         // Undo all changes if something fails
         if ($this->dbCon->inTransaction()) {

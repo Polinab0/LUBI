@@ -1,4 +1,3 @@
-
 <?php
 
 // Include session functions
@@ -408,7 +407,9 @@ function postText($value) {
                 <div class="post-detail-author">
 
                     <strong>
-                        <?php echo postText($post['username']); ?>
+                       <a href="../profile/profile.php?userID=<?php echo (int) $post['userID']; ?>">
+                       <?php echo postText($post['username']); ?>
+                       </a>
                     </strong>
 
                     <span class="post-detail-category">
