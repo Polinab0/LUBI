@@ -408,7 +408,7 @@ function postText($value) {
                 <div class="post-detail-author">
 
                     <strong>
-                        <a href="profile.php?userID=<?php echo (int) $post['userID']; ?>">
+                        <a href="../profile/profile.php?userID=<?php echo (int) $post['userID']; ?>">
                             <?php echo postText($post['username']); ?>
                         </a>
                     </strong>

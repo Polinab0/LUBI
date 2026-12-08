@@ -1,3 +1,4 @@
+
 <?php
 
 class Post {
@@ -226,6 +227,14 @@ class Post {
         try {
 
             $this->dbCon->beginTransaction();
+
+            // Delete reports for this post
+            $query = $this->dbCon->prepare(
+                "DELETE FROM post_report
+                WHERE postID = :postID"
+            );
+            $query->bindParam(':postID', $postID);
+            $query->execute();
 
             // Delete saved posts
             $query = $this->dbCon->prepare(
