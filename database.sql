@@ -222,3 +222,31 @@ GROUP BY
     c.professionalID,
     u.username,
     cat.name;
+
+
+-- Prevent professionals and admins from enrolling in courses
+-- Only learners can enroll
+
+DELIMITER $$
+
+CREATE TRIGGER check_learner_enrollment
+BEFORE INSERT ON course_enrollment
+FOR EACH ROW
+BEGIN
+    DECLARE learnerCount INT DEFAULT 0;
+
+    -- Check whether the user is a learner
+    SELECT COUNT(*)
+    INTO learnerCount
+    FROM user
+    WHERE userID = NEW.userID
+      AND userType = 'learner';
+
+    -- Stop enrollment if the user is not a learner
+    IF learnerCount = 0 THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Only learners can enroll in courses.';
+    END IF;
+END$$
+
+DELIMITER ;
