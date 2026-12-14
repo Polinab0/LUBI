@@ -217,73 +217,50 @@ public function getNewestPosts($limit = 4) {
     return $query->fetchAll(PDO::FETCH_ASSOC);
 }
 
+
 public function deletePost($postID) {
 
     try {
-
         $this->dbCon->beginTransaction();
 
         // Delete saved posts
         $query = $this->dbCon->prepare(
-            "DELETE FROM saved_post
-            WHERE postID = :postID"
+            "DELETE FROM saved_post WHERE postID = :postID"
         );
-        $query->bindParam(':postID', $postID);
-        $query->execute();
+        $query->execute([':postID' => $postID]);
 
         // Delete likes
         $query = $this->dbCon->prepare(
-            "DELETE FROM post_like
-            WHERE postID = :postID"
+            "DELETE FROM post_like WHERE postID = :postID"
         );
-        $query->bindParam(':postID', $postID);
-        $query->execute();
+        $query->execute([':postID' => $postID]);
 
         // Delete comments
         $query = $this->dbCon->prepare(
-            "DELETE FROM comment
-            WHERE postID = :postID"
+            "DELETE FROM comment WHERE postID = :postID"
         );
-        $query->bindParam(':postID', $postID);
-        $query->execute();
+        $query->execute([':postID' => $postID]);
 
-        // Delete media
+        // Delete media records
         $query = $this->dbCon->prepare(
-            "DELETE FROM media
-            WHERE postID = :postID"
+            "DELETE FROM media WHERE postID = :postID"
         );
-        $query->bindParam(':postID', $postID);
-        $query->execute();
+        $query->execute([':postID' => $postID]);
 
         // Delete the post
         $query = $this->dbCon->prepare(
-            "DELETE FROM post
-            WHERE postID = :postID"
+            "DELETE FROM post WHERE postID = :postID"
         );
-        $query->bindParam(':postID', $postID);
-        $query->execute();
+        $query->execute([':postID' => $postID]);
 
+        // Save all changes
         $this->dbCon->commit();
 
         return true;
 
-    // Delete reports for this post
-      $query = $this->dbCon->prepare(
-         "DELETE FROM post_report
-         WHERE postID = :postID"
-       );
-    $query->bindParam(':postID', $postID);
-    $query->execute();
+    } catch (Throwable $error) {
 
-    // Delete saved posts
-      $query = $this->dbCon->prepare(
-         "DELETE FROM saved_post
-         WHERE postID = :postID"
-       );
-    $query->bindParam(':postID', $postID);
-    $query->execute();
-
-        // Undo all changes if something fails
+        // Undo changes if something fails
         if ($this->dbCon->inTransaction()) {
             $this->dbCon->rollBack();
         }
@@ -291,6 +268,7 @@ public function deletePost($postID) {
         return false;
     }
 }
+
 
     // Update the caption of a post
     // Only the owner can edit their post
