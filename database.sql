@@ -1,4 +1,3 @@
-
 -- Create the LUBI database
 CREATE DATABASE IF NOT EXISTS LUBI;
 
