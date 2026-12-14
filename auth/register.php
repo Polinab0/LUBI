@@ -214,7 +214,7 @@ if (isset($_POST['submit'])) {
                     type="text"
                     name="username"
                     id="username"
-                    maxlength="100"
+                    maxlength="80"
                     value="<?php echo htmlspecialchars(
                         $username ?? '',
                         ENT_QUOTES,
