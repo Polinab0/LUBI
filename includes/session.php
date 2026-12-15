@@ -1,5 +1,10 @@
 <?php
 
+// Temporary session debugging
+if (headers_sent($file, $line)) {
+    error_log("LUBI: Output started in $file on line $line");
+}
+
 session_start();
 
 function logged_in() {
