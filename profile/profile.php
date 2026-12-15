@@ -8,6 +8,7 @@ confirm_logged_in();
 require_once "../dbcon.php";
 require_once "../classes/User.php";
 require_once "../classes/Post.php";
+require_once "../classes/Course.php";
 
 // Connect to database
 $database = new Database();
@@ -16,6 +17,7 @@ $dbCon = $database->connect();
 // Create objects
 $userObject = new User($dbCon);
 $postObject = new Post($dbCon);
+$courseObject = new Course($dbCon);
 
 // Logged in user
 $userID = (int) $_SESSION['userID'];
@@ -45,6 +47,12 @@ if (!$currentUser) {
     http_response_code(404);
     exit("User not found.");
 }
+
+// Update completed courses for this user
+$courseObject->updateCompletedCourses($profileUserID);
+
+// Get completed courses
+$completedCourses = $courseObject->getCompletedCourses($profileUserID);
 
 // Handle follow and unfollow
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -303,6 +311,87 @@ function profileText($value) {
             </div>
 
         </section>
+
+        <section class="profile-completed-courses">
+
+    <div class="profile-posts-heading">
+
+        <div>
+
+            <p class="profile-eyebrow">
+                COMPLETED LEARNING
+            </p>
+
+            <h2>
+                Completed <span>Courses.</span>
+            </h2>
+
+        </div>
+
+        <span class="profile-post-count">
+            <?php echo count($completedCourses); ?> Courses
+        </span>
+
+    </div>
+
+    <?php if (empty($completedCourses)): ?>
+
+        <div class="profile-empty">
+
+            <h3>No completed courses yet.</h3>
+
+            <p>
+                Completed courses will appear here after their end date.
+            </p>
+
+        </div>
+
+    <?php else: ?>
+
+        <div class="profile-post-grid">
+
+            <?php foreach ($completedCourses as $course): ?>
+
+                <article class="profile-post-card">
+
+                    <div class="profile-post-content">
+
+                        <span class="profile-post-category">
+                            <?php echo profileText($course['categoryName']); ?>
+                        </span>
+
+                        <h3>
+                            <?php echo profileText($course['title']); ?>
+                        </h3>
+
+                        <p>
+                            Professional:
+                            <?php echo profileText($course['professionalName']); ?>
+                        </p>
+
+                        <p>
+                            Completed:
+                            <?php echo profileText($course['completionDate']); ?>
+                        </p>
+
+                        <a
+                            href="../courses/course.php?courseID=<?php echo (int) $course['courseID']; ?>"
+                            class="profile-view-post"
+                        >
+                            View Course
+                        </a>
+
+                    </div>
+
+                </article>
+
+            <?php endforeach; ?>
+
+        </div>
+
+    <?php endif; ?>
+
+</section>
 
         <section class="profile-posts-section">
 
