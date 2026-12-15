@@ -408,6 +408,34 @@ function adminText($value) {
             max-width: 250px;
             overflow-wrap: anywhere;
         }
+    
+        /* Mobile admin dashboard */
+        @media (max-width: 760px) {
+            .admin-page { width: 100%; max-width: 100%; box-sizing: border-box; padding: 0 16px; margin: 28px auto 50px; min-width: 0; }
+            .admin-heading { margin-bottom: 24px; }
+            .admin-heading h1 { font-size: clamp(32px, 10vw, 45px); line-height: 1.15; overflow-wrap: anywhere; }
+            .admin-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+            .admin-stat-card { min-width: 0; padding: 16px; overflow-wrap: anywhere; }
+            .admin-stat-card strong { font-size: 28px; }
+            .admin-section { min-width: 0; max-width: 100%; box-sizing: border-box; padding: 16px; margin-bottom: 24px; }
+            .admin-section h2 { font-size: 26px; overflow-wrap: anywhere; }
+            .admin-section form { min-width: 0; }
+            .admin-section input:not([type="hidden"]), .admin-section textarea, .admin-section select { max-width: 100%; min-width: 0; box-sizing: border-box; font-size: 16px; }
+            .admin-section textarea, .admin-section input:not([type="hidden"]):not([type="color"]) { width: 100%; padding: 12px; }
+            .admin-section input[type="color"] { min-height: 44px; }
+            .admin-user-search { flex-direction: column; align-items: stretch; gap: 10px; }
+            .admin-user-search input, .admin-user-search select, .admin-user-search button, .admin-user-search a { width: 100%; min-width: 0; box-sizing: border-box; }
+            .admin-table-wrapper { display: block; width: 100%; max-width: 100%; overflow-x: auto; }
+            .admin-table { min-width: 650px; }
+            .admin-table th, .admin-table td { padding: 12px; overflow-wrap: anywhere; }
+            .admin-actions, .admin-report-form { display: flex; flex-wrap: wrap; gap: 8px; }
+            .admin-actions form { display: flex; flex-wrap: wrap; gap: 8px; }
+            .admin-btn { min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; text-align: center; white-space: normal; }
+            .admin-footer { display: flex; flex-wrap: wrap; gap: 16px; }
+        }
+        @media (max-width: 350px) {
+            .admin-stats { grid-template-columns: 1fr; }
+        }
     </style>
 </head>
 

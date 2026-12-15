@@ -322,3 +322,123 @@
                 padding: 22px;
             }
         }
+
+/* Improved mobile profile layout */
+
+@media (max-width: 760px) {
+
+    .edit-profile-page,
+    .saved-page {
+        margin: 28px auto 50px;
+        padding: 0 16px;
+    }
+
+    .edit-profile-back,
+    .saved-back {
+        margin-bottom: 22px;
+    }
+
+    .edit-profile-heading,
+    .saved-heading {
+        margin-bottom: 24px;
+    }
+
+    .edit-profile-heading h1,
+    .saved-heading h1 {
+        font-size: clamp(32px, 10vw, 45px);
+        line-height: 1.15;
+        overflow-wrap: anywhere;
+    }
+
+    .edit-profile-heading p,
+    .saved-heading p {
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .edit-profile-card,
+    .saved-card {
+        padding: 20px;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
+    .edit-profile-card h2 {
+        font-size: 22px;
+        margin-bottom: 20px;
+    }
+
+    .edit-profile-field {
+        margin-bottom: 18px;
+    }
+
+    .edit-profile-field input,
+    .edit-profile-field textarea {
+        width: 100%;
+        min-width: 0;
+        font-size: 16px;
+        padding: 12px;
+    }
+
+    .edit-profile-actions {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .edit-profile-save,
+    .edit-profile-cancel,
+    .saved-view-button {
+        display: block;
+        width: 100%;
+        min-height: 44px;
+        box-sizing: border-box;
+        text-align: center;
+        padding: 14px 16px;
+    }
+
+    .edit-profile-errors {
+        padding: 14px;
+        overflow-wrap: anywhere;
+    }
+
+    .saved-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .saved-card-top {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .saved-card-top strong {
+        overflow-wrap: anywhere;
+        min-width: 0;
+    }
+
+    .saved-card-image {
+        width: 100%;
+        height: auto;
+        max-height: 320px;
+        object-fit: contain;
+    }
+
+    .saved-card-caption {
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .saved-empty {
+        padding: 30px 18px;
+    }
+
+    .saved-empty h2 {
+        font-size: 24px;
+    }
+
+    .saved-empty p {
+        font-size: 14px;
+        line-height: 1.6;
+    }
+}
