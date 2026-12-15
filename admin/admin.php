@@ -122,6 +122,51 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $courseObject->deleteCourse($courseID);
     }
 
+    // Update a community user's profile
+    if (isset($_POST['adminUpdateProfile'])) {
+        $userID = filter_input(INPUT_POST, 'userID', FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]);
+        $target = $userID ? $userObject->getUserById($userID) : false;
+
+        if (!$target || $target['userType'] === 'admin') {
+            die("Invalid user or protected admin account.");
+        }
+
+        foreach (['username', 'email', 'city', 'bio'] as $field) {
+            if (!isset($_POST[$field]) || !is_string($_POST[$field])) {
+                die("Invalid profile information.");
+            }
+        }
+
+        $username = trim($_POST['username']);
+        $email = trim($_POST['email']);
+        $city = trim($_POST['city']);
+        $bio = trim($_POST['bio']);
+
+        if ($username === '' || strlen($username) > 80 ||
+            strlen($email) > 100 || !filter_var($email, FILTER_VALIDATE_EMAIL) ||
+            strlen($city) > 100 || strlen($bio) > 500) {
+            die("Invalid profile information.");
+        }
+
+        // Check that the email is not used by another account
+        $query = $dbCon->prepare(
+            "SELECT userID FROM user WHERE email = :email AND userID != :userID"
+        );
+        $query->execute([':email' => $email, ':userID' => $userID]);
+        if ($query->fetch()) {
+            die("Email is already in use.");
+        }
+
+        try {
+            if (!$userObject->updateProfile($userID, $username, $email, $city, $bio)) {
+                die("Could not update profile.");
+            }
+        } catch (PDOException $error) {
+            die("Could not update profile.");
+        }
+    }
+
     // Block or unblock a user
     if (isset($_POST['blockUser']) || isset($_POST['unblockUser'])) {
 
@@ -185,6 +230,17 @@ $totalUsers = $userObject->countUsers();
 
 // Get all users
 $users = $userObject->getAllUsers();
+
+// Get the profile selected for editing
+$editUser = false;
+if (isset($_GET['editUser'])) {
+    $editUserID = filter_input(INPUT_GET, 'editUser', FILTER_VALIDATE_INT,
+        ['options' => ['min_range' => 1]]);
+    $editUser = $editUserID ? $userObject->getUserById($editUserID) : false;
+    if (!$editUser || $editUser['userType'] === 'admin') {
+        die("Invalid user or protected admin account.");
+    }
+}
 
 // Get all reports
 $reports = $reportObject->getReports();
@@ -423,6 +479,26 @@ function adminText($value) {
                 Manage <span class="serif">Users.</span>
             </h2>
 
+            <?php if ($editUser): ?>
+                <div id="edit-profile">
+                    <h3>Edit profile: <?php echo adminText($editUser['username']); ?></h3>
+                    <form method="POST" action="admin.php" style="display:grid;gap:12px;max-width:700px;margin:20px 0;">
+                        <input type="hidden" name="csrf_token" value="<?php echo adminText(csrf_token()); ?>">
+                        <input type="hidden" name="userID" value="<?php echo (int) $editUser['userID']; ?>">
+                        <label for="editUsername">Username</label>
+                        <input id="editUsername" name="username" maxlength="80" required value="<?php echo adminText($editUser['username']); ?>">
+                        <label for="editEmail">Email</label>
+                        <input type="email" id="editEmail" name="email" maxlength="100" required value="<?php echo adminText($editUser['email']); ?>">
+                        <label for="editCity">City</label>
+                        <input id="editCity" name="city" maxlength="100" value="<?php echo adminText($editUser['city']); ?>">
+                        <label for="editBio">Biography</label>
+                        <textarea id="editBio" name="bio" rows="4" maxlength="500"><?php echo adminText($editUser['bio']); ?></textarea>
+                        <button type="submit" name="adminUpdateProfile" class="admin-btn admin-btn-secondary">Save profile</button>
+                        <a href="admin.php" class="admin-btn admin-btn-secondary">Cancel</a>
+                    </form>
+                </div>
+            <?php endif; ?>
+
             <!-- Search and filter users -->
             <form method="GET" action="admin.php" class="admin-user-search">
 
@@ -513,6 +589,10 @@ function adminText($value) {
                                 <td>
 
                                     <div class="admin-actions">
+
+                                        <?php if ($user['userType'] !== 'admin'): ?>
+                                            <a href="admin.php?editUser=<?php echo (int) $user['userID']; ?>#edit-profile" class="admin-btn admin-btn-secondary">Edit Profile</a>
+                                        <?php endif; ?>
 
                                         <?php if ($user['userType'] === 'admin'): ?>
 
