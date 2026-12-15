@@ -101,8 +101,8 @@ if (isset($_POST['addComment'])) {
 
     $commentText = trim($_POST['commentText'] ?? '');
 
-    if ($commentText === '' || mb_strlen($commentText) > 1000) {
-        die("Comment must contain between 1 and 1000 characters.");
+    if ($commentText === '' || mb_strlen($commentText) > 255) {
+        die("Comment must contain between 1 and 255 characters.");
     }
 
     $commentObject->addComment(
@@ -140,8 +140,8 @@ if (isset($_POST['editComment'])) {
         die("Invalid comment.");
     }
 
-    if ($commentText === '' || mb_strlen($commentText) > 1000) {
-        die("Comment must contain between 1 and 1000 characters.");
+    if ($commentText === '' || mb_strlen($commentText) > 255) {
+        die("Comment must contain between 1 and 255 characters.");
     }
 
     $comment = $commentObject->getCommentById($commentID);
@@ -407,9 +407,9 @@ function postText($value) {
                 <div class="post-detail-author">
 
                     <strong>
-                       <a href="../profile/profile.php?userID=<?php echo (int) $post['userID']; ?>">
-                       <?php echo postText($post['username']); ?>
-                       </a>
+                        <a href="../profile/profile.php?userID=<?php echo (int) $post['userID']; ?>">
+                            <?php echo postText($post['username']); ?>
+                        </a>
                     </strong>
 
                     <span class="post-detail-category">
@@ -564,7 +564,7 @@ function postText($value) {
                         type="text"
                         name="commentText"
                         placeholder="Write a comment..."
-                        maxlength="1000"
+                        maxlength="255"
                         required
                     >
 
@@ -626,7 +626,7 @@ function postText($value) {
                                         type="text"
                                         name="commentText"
                                         value="<?php echo postText($comment['text']); ?>"
-                                        maxlength="1000"
+                                        maxlength="255"
                                         required
                                     >
 

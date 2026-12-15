@@ -11,9 +11,9 @@ CREATE TABLE user (
     userType VARCHAR(50) NOT NULL,
     username VARCHAR(80) NOT NULL,
     password VARCHAR(255) NOT NULL,
-    email VARCHAR(100) NOT NULL,
+    email VARCHAR(100) NOT NULL UNIQUE,
     city VARCHAR(100),
-    bio VARCHAR(255),
+    bio VARCHAR(500),
     isBlocked TINYINT(1) NOT NULL DEFAULT 0,
 
     PRIMARY KEY (userID)
@@ -33,6 +33,7 @@ CREATE TABLE category (
 CREATE TABLE post (
     postID INT NOT NULL AUTO_INCREMENT,
     caption VARCHAR(255),
+    isFeatured TINYINT(1) NOT NULL DEFAULT 0,
     createdAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     userID INT NOT NULL,
     categoryID INT NOT NULL,
@@ -124,6 +125,8 @@ CREATE TABLE follow (
         REFERENCES user(userID)
 ) ENGINE=InnoDB;
 
+
+-- Create the course table
 CREATE TABLE course (
     courseID INT NOT NULL AUTO_INCREMENT,
     title VARCHAR(150) NOT NULL,
@@ -141,6 +144,8 @@ CREATE TABLE course (
         REFERENCES category(categoryID)
 ) ENGINE=InnoDB;
 
+
+-- Create the course_enrollment table
 CREATE TABLE course_enrollment (
     enrollmentID INT NOT NULL AUTO_INCREMENT,
     userID INT NOT NULL,
@@ -245,3 +250,31 @@ BEGIN
 END$$
 
 DELIMITER ;
+
+
+-- Create the website settings table
+CREATE TABLE IF NOT EXISTS site_settings (
+    settingID INT AUTO_INCREMENT PRIMARY KEY,
+    description TEXT NOT NULL,
+    rules TEXT NOT NULL,
+    contactEmail VARCHAR(100) NOT NULL,
+    accentColor VARCHAR(7) NOT NULL DEFAULT '#A8B86A'
+) ENGINE=InnoDB;
+
+
+-- Insert default website settings
+INSERT INTO site_settings (
+    settingID,
+    description,
+    rules,
+    contactEmail,
+    accentColor
+)
+VALUES (
+    1,
+    'LUBI is a beauty platform where creators and learners can share work, discover inspiration and develop their skills in makeup, nails, hair, brows, lashes and skincare.',
+    'Respect other users. Share appropriate beauty-related content. Do not post offensive or harmful material.',
+    'contact@example.com',
+    '#A8B86A'
+)
+ON DUPLICATE KEY UPDATE settingID = settingID;

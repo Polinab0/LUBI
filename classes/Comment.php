@@ -12,6 +12,13 @@ class Comment {
     // Add a comment
     public function addComment($userID, $postID, $text) {
 
+        $text = trim($text);
+
+        // Check comment length
+        if ($text === '' || mb_strlen($text) > 255) {
+            return false;
+        }
+
         $query = $this->dbCon->prepare(
             "INSERT INTO comment
             (text, userID, postID)
@@ -19,9 +26,9 @@ class Comment {
             (:text, :userID, :postID)"
         );
 
-        $query->bindParam(':text', $text);
-        $query->bindParam(':userID', $userID);
-        $query->bindParam(':postID', $postID);
+        $query->bindValue(':text', $text);
+        $query->bindValue(':userID', $userID, PDO::PARAM_INT);
+        $query->bindValue(':postID', $postID, PDO::PARAM_INT);
 
         return $query->execute();
     }
@@ -143,7 +150,8 @@ class Comment {
 
         $text = trim($text);
 
-        if ($text === '' || mb_strlen($text) > 1000) {
+        // Check comment length
+        if ($text === '' || mb_strlen($text) > 255) {
             return false;
         }
 
