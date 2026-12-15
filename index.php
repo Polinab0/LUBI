@@ -1,6 +1,7 @@
 
 <?php
 
+require_once __DIR__ . '/includes/cookies.php';
 require_once "includes/session.php";
 
 confirm_logged_in();
@@ -586,6 +587,8 @@ $newestPosts = $postObject->getNewestPosts();
     </section>
 
 </main>
+
+<?php require __DIR__ . '/includes/cookieBanner.php'; ?>
 
 </body>
 
