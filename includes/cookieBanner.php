@@ -1,4 +1,3 @@
-
 <?php if (!cookieChoiceMade()): ?>
 
 <div class="cookie-banner">

@@ -1,4 +1,3 @@
-
 <?php
 
 // Check the user's cookie choice
