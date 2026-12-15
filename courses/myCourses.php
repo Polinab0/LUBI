@@ -402,7 +402,7 @@ function myCourseText($value) {
     <title>LUBI — My Courses</title>
 
     <link rel="stylesheet" href="../css/style.css">
-    <link rel="stylesheet" href="../css/course.css">
+    <link rel="stylesheet" href="../css/course.css?v=2">
 
     <link
         href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
@@ -493,6 +493,23 @@ function myCourseText($value) {
 
                 <?php foreach ($courses as $course): ?>
 
+                    <?php
+                    // Determine course status based on dates
+                      $today = date('Y-m-d');
+                      $startDate = $course['startDate'] ?? null;
+                      $endDate = $course['endDate'] ?? null;
+
+                    if (empty($startDate) || empty($endDate)) {
+                        $status = 'Not scheduled';
+                      } elseif ($today < $startDate) {
+                          $status = 'Upcoming';
+                      } elseif ($today > $endDate) {
+                          $status = 'Completed';
+                      } else {
+                          $status = 'In Progress';
+                     }
+                    ?>
+
                     <article class="my-course-card">
 
                         <!-- Category -->
@@ -504,6 +521,10 @@ function myCourseText($value) {
                         <h2>
                             <?php echo myCourseText($course['title']); ?>
                         </h2>
+                        <!-- Course status -->
+                        <span class="course-status <?php echo strtolower(str_replace(' ', '-', $status)); ?>">
+                           <?php echo myCourseText($status); ?>
+                        </span>
 
                         <!-- Professional -->
                         <p class="my-course-professional">

@@ -925,3 +925,36 @@
                 padding: 24px;
             }
         }
+
+
+/* Course status badges */
+.my-course-card .course-status {
+    display: inline-block;
+    align-self: flex-start;
+    width: fit-content;
+    padding: 6px 14px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.my-course-card .course-status.upcoming {
+    background-color: #E8EDF5;
+    color: #405B80;
+}
+
+.my-course-card .course-status.in-progress {
+    background-color: #F5EBD7;
+    color: #94702C;
+}
+
+.my-course-card .course-status.completed {
+    background-color: #E5EBDD;
+    color: #48633C;
+}
+
+.my-course-card .course-status.not-scheduled {
+    background-color: #EEEEEE;
+    color: #666666;
+}
