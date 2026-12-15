@@ -9,6 +9,7 @@ confirm_logged_in();
 require_once "dbcon.php";
 require_once "classes/Post.php";
 require_once "classes/Comment.php";
+require_once "classes/Settings.php";
 
 $database = new Database();
 $dbCon = $database->connect();
@@ -16,6 +17,14 @@ $dbCon = $database->connect();
 // Create objects
 $postObject = new Post($dbCon);
 $commentObject = new Comment($dbCon);
+$settingsObject = new Settings($dbCon);
+$siteSettings = $settingsObject->getSettings();
+
+// Only allow a valid hexadecimal CSS colour
+$accentColor = $siteSettings['accentColor'] ?? '#A8B86A';
+if (!preg_match('/^#[0-9a-fA-F]{6}$/D', $accentColor)) {
+    $accentColor = '#A8B86A';
+}
 
 // Check if the like button was pressed
 if (isset($_POST['like'])) {
@@ -99,7 +108,7 @@ $newestPosts = $postObject->getNewestPosts();
 
 </head>
 
-<body>
+<body style="--site-accent: <?php echo htmlspecialchars($accentColor, ENT_QUOTES, 'UTF-8'); ?>;">
 
 <!-- Header -->
 
@@ -569,16 +578,21 @@ $newestPosts = $postObject->getNewestPosts();
                 </h2>
 
                 <p>
-                    LUBI is a beauty platform where creators and learners
-                    can share work, discover inspiration and develop
-                    their skills in makeup, nails, hair, brows, lashes
-                    and skincare.
+                    <?php echo htmlspecialchars($siteSettings['description'] ?? '', ENT_QUOTES, 'UTF-8'); ?>
                 </p>
 
                 <p>
                     Our goal is to turn inspiration into skills
                     and skills into expertise.
                 </p>
+
+                <div class="site-information">
+                    <h3>Rules and regulations</h3>
+                    <p><?php echo nl2br(htmlspecialchars($siteSettings['rules'] ?? '', ENT_QUOTES, 'UTF-8')); ?></p>
+
+                    <h3>Contact</h3>
+                    <p><?php echo htmlspecialchars($siteSettings['contactEmail'] ?? '', ENT_QUOTES, 'UTF-8'); ?></p>
+                </div>
 
             </div>
 

@@ -250,3 +250,31 @@ BEGIN
 END$$
 
 DELIMITER ;
+
+
+-- Create the website settings table
+CREATE TABLE IF NOT EXISTS site_settings (
+    settingID INT AUTO_INCREMENT PRIMARY KEY,
+    description TEXT NOT NULL,
+    rules TEXT NOT NULL,
+    contactEmail VARCHAR(100) NOT NULL,
+    accentColor VARCHAR(7) NOT NULL DEFAULT '#A8B86A'
+) ENGINE=InnoDB;
+
+
+-- Insert default website settings
+INSERT INTO site_settings (
+    settingID,
+    description,
+    rules,
+    contactEmail,
+    accentColor
+)
+VALUES (
+    1,
+    'LUBI is a beauty platform where creators and learners can share work, discover inspiration and develop their skills in makeup, nails, hair, brows, lashes and skincare.',
+    'Respect other users. Share appropriate beauty-related content. Do not post offensive or harmful material.',
+    'contact@example.com',
+    '#A8B86A'
+)
+ON DUPLICATE KEY UPDATE settingID = settingID;

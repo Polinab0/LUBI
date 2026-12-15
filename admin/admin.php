@@ -1,4 +1,3 @@
-
 <?php
 
 // Include session functions
@@ -9,6 +8,8 @@ if (!isset($_SESSION['userID'])) {
     header("Location: ../auth/login.php");
     exit();
 }
+
+confirm_logged_in();
 
 // Only admins can access this page
 if (!isset($_SESSION['userType']) || $_SESSION['userType'] !== 'admin') {
@@ -23,6 +24,7 @@ require_once '../classes/Post.php';
 require_once '../classes/User.php';
 require_once '../classes/Course.php';
 require_once '../classes/Report.php';
+require_once '../classes/Settings.php';
 
 // Connect to database
 $database = new Database();
@@ -33,6 +35,9 @@ $postObject = new Post($dbCon);
 $userObject = new User($dbCon);
 $courseObject = new Course($dbCon);
 $reportObject = new Report($dbCon);
+
+$settingsObject = new Settings($dbCon);
+$settings = $settingsObject->getSettings();
 
 $courses = $courseObject->getAllCourses();
 
@@ -45,6 +50,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         !verify_csrf_token($_POST['csrf_token'])
     ) {
         die("Invalid CSRF token.");
+    }
+
+    // Update website settings
+    if (isset($_POST['updateSettings'])) {
+        $description = trim($_POST['description'] ?? '');
+        $rules = trim($_POST['rules'] ?? '');
+        $contactEmail = trim($_POST['contactEmail'] ?? '');
+        $accentColor = $_POST['accentColor'] ?? '';
+
+        if ($description === '' || $rules === '' ||
+            strlen($description) > 10000 || strlen($rules) > 10000 ||
+            strlen($contactEmail) > 100 ||
+            !filter_var($contactEmail, FILTER_VALIDATE_EMAIL) ||
+            !preg_match('/^#[0-9a-fA-F]{6}$/D', $accentColor)) {
+            die("Invalid website settings.");
+        }
+
+        if (!$settingsObject->updateSettings($description, $rules, $contactEmail, $accentColor)) {
+            die("Could not update website settings.");
+        }
     }
 
     // Delete a post
@@ -357,6 +382,23 @@ function adminText($value) {
             </div>
 
         </div>
+
+        <!-- Website settings -->
+        <section class="admin-section">
+            <h2>Website <span class="serif">Settings.</span></h2>
+            <form method="POST" action="admin.php" style="display:grid;gap:12px;max-width:700px;">
+                <input type="hidden" name="csrf_token" value="<?php echo adminText(csrf_token()); ?>">
+                <label for="description">Website description</label>
+                <textarea id="description" name="description" rows="4" maxlength="10000" required><?php echo adminText($settings['description']); ?></textarea>
+                <label for="rules">Rules and regulations</label>
+                <textarea id="rules" name="rules" rows="4" maxlength="10000" required><?php echo adminText($settings['rules']); ?></textarea>
+                <label for="contactEmail">Contact email</label>
+                <input type="email" id="contactEmail" name="contactEmail" maxlength="100" required value="<?php echo adminText($settings['contactEmail']); ?>">
+                <label for="accentColor">Website accent colour</label>
+                <input type="color" id="accentColor" name="accentColor" value="<?php echo adminText($settings['accentColor']); ?>">
+                <button type="submit" name="updateSettings" class="admin-btn admin-btn-secondary">Save settings</button>
+            </form>
+        </section>
 
         <!-- Users section -->
         <section class="admin-section">

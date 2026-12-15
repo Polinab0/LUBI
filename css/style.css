@@ -1500,3 +1500,22 @@ h3 {
 .cookie-banner button:hover {
     background: #444;
 }
+
+
+/* Dynamic homepage settings */
+body[style*="--site-accent"] .wordmark-dot,
+body[style*="--site-accent"] .asterisk {
+    color: var(--site-accent, #A8B86A);
+}
+
+.site-information {
+    margin-top: 36px;
+    padding-top: 24px;
+    border-top: 1px solid #d5d7ce;
+    overflow-wrap: anywhere;
+}
+
+.site-information h3 {
+    font-size: 22px;
+    margin: 20px 0 10px;
+}
