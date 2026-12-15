@@ -10,6 +10,7 @@ class Post {
         $this->dbCon = $dbCon;
     }
 
+
     public function createPost(
         $userID,
         $categoryID,
@@ -64,6 +65,7 @@ class Post {
                 post.userID,
                 post.caption,
                 post.createdAt,
+                post.isFeatured,
                 user.username,
                 category.name AS categoryName,
                 media.file,
@@ -186,6 +188,7 @@ class Post {
     }
 
 
+    // Get newest posts
     public function getNewestPosts($limit = 4) {
 
         $query = $this->dbCon->prepare(
@@ -222,6 +225,7 @@ class Post {
     }
 
 
+    // Delete a post and its related data
     public function deletePost($postID) {
 
         try {
@@ -316,6 +320,52 @@ class Post {
         $query->bindValue(':userID', $userID, PDO::PARAM_INT);
 
         return $query->execute();
+    }
+
+
+    // Feature or unfeature a post
+    public function setFeatured($postID, $isFeatured) {
+
+        $query = $this->dbCon->prepare(
+            "UPDATE post
+             SET isFeatured = :isFeatured
+             WHERE postID = :postID"
+        );
+
+        $query->bindValue(':postID', $postID, PDO::PARAM_INT);
+        $query->bindValue(':isFeatured', $isFeatured, PDO::PARAM_INT);
+
+        return $query->execute();
+    }
+
+
+    // Get featured posts
+    public function getFeaturedPosts() {
+
+        $query = $this->dbCon->prepare(
+            "SELECT
+                post.postID,
+                post.userID,
+                post.caption,
+                post.createdAt,
+                user.username,
+                category.name AS categoryName,
+                media.file,
+                media.type
+            FROM post
+            JOIN user
+                ON post.userID = user.userID
+            JOIN category
+                ON post.categoryID = category.categoryID
+            JOIN media
+                ON post.postID = media.postID
+            WHERE post.isFeatured = 1
+            ORDER BY post.createdAt DESC"
+        );
+
+        $query->execute();
+
+        return $query->fetchAll(PDO::FETCH_ASSOC);
     }
 
 }

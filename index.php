@@ -1,4 +1,3 @@
-
 <?php
 
 require_once __DIR__ . '/includes/cookies.php';
@@ -84,6 +83,10 @@ if (isset($_GET['categoryID'])) {
 $latestComments = $commentObject->getLatestComments();
 
 $newestPosts = $postObject->getNewestPosts();
+
+// Use the newest featured post in the homepage spotlight
+$featuredPosts = $postObject->getFeaturedPosts();
+$spotlightPost = $featuredPosts[0] ?? $posts[0] ?? null;
 
 ?>
 
@@ -217,10 +220,10 @@ $newestPosts = $postObject->getNewestPosts();
 
         <div class="hero-visual">
 
-            <?php if (!empty($posts) && !empty($posts[0]['file'])) { ?>
+            <?php if (!empty($spotlightPost['file'])) { ?>
 
                 <img
-                    src="<?php echo htmlspecialchars($posts[0]['file'], ENT_QUOTES, 'UTF-8'); ?>"
+                    src="<?php echo htmlspecialchars($spotlightPost['file'], ENT_QUOTES, 'UTF-8'); ?>"
                     alt="Featured beauty work"
                 >
 
@@ -235,8 +238,8 @@ $newestPosts = $postObject->getNewestPosts();
                 <strong>
 
                     <?php
-                    if (!empty($posts)) {
-                        echo htmlspecialchars($posts[0]['caption'], ENT_QUOTES, 'UTF-8');
+                    if (!empty($spotlightPost)) {
+                        echo htmlspecialchars($spotlightPost['caption'], ENT_QUOTES, 'UTF-8');
                     }
                     ?>
 

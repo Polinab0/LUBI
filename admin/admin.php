@@ -72,6 +72,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
+    // Feature or unfeature a post
+    if (isset($_POST['featurePost']) || isset($_POST['unfeaturePost'])) {
+        $postID = filter_input(INPUT_POST, 'postID', FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]);
+
+        if (!$postID || !$postObject->getPostById($postID)) {
+            die("Invalid post ID.");
+        }
+
+        $isFeatured = isset($_POST['featurePost']) ? 1 : 0;
+
+        if (!$postObject->setFeatured($postID, $isFeatured)) {
+            die("Could not update featured status.");
+        }
+    }
+
     // Delete a post
     if (isset($_POST['deletePost'])) {
 
@@ -587,6 +603,7 @@ function adminText($value) {
                             <th>Username</th>
                             <th>Category</th>
                             <th>Caption</th>
+                            <th>Featured</th>
                             <th>Action</th>
                         </tr>
                     </thead>
@@ -614,6 +631,10 @@ function adminText($value) {
                                 </td>
 
                                 <td>
+                                    <?php echo !empty($post['isFeatured']) ? 'Featured' : 'Not featured'; ?>
+                                </td>
+
+                                <td>
 
                                     <div class="admin-actions">
 
@@ -637,6 +658,16 @@ function adminText($value) {
                                                 name="csrf_token"
                                                 value="<?php echo adminText(csrf_token()); ?>"
                                             >
+
+                                            <?php if (!empty($post['isFeatured'])): ?>
+                                                <button type="submit" name="unfeaturePost" class="admin-btn admin-btn-secondary">
+                                                    Unfeature
+                                                </button>
+                                            <?php else: ?>
+                                                <button type="submit" name="featurePost" class="admin-btn admin-btn-secondary">
+                                                    Feature
+                                                </button>
+                                            <?php endif; ?>
 
                                             <button
                                                 type="submit"
