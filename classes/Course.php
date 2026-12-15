@@ -19,6 +19,8 @@ class Course {
                 course.description,
                 course.createdAt,
                 course.professionalID,
+                course.startDate,
+                course.endDate,
                 category.name AS categoryName,
                 user.username AS professionalName
             FROM course
@@ -44,6 +46,8 @@ class Course {
                 course.description,
                 course.createdAt,
                 course.professionalID,
+                course.startDate,
+                course.endDate,
                 category.name AS categoryName,
                 user.username AS professionalName
             FROM course
@@ -67,36 +71,44 @@ class Course {
 
     // Create a new course
     public function createCourse(
-        $title,
-        $description,
-        $professionalID,
-        $categoryID
+      $title,
+      $description,
+      $professionalID,
+      $categoryID,
+      $startDate,
+      $endDate
     ) {
 
-        $query = $this->dbCon->prepare(
-            "INSERT INTO course (
-                title,
-                description,
-                professionalID,
-                categoryID
-            )
-            VALUES (
-                :title,
-                :description,
-                :professionalID,
-                :categoryID
-            )"
-        );
+    $query = $this->dbCon->prepare(
+        "INSERT INTO course (
+            title,
+            description,
+            professionalID,
+            categoryID,
+            startDate,
+            endDate
+        )
+        VALUES (
+            :title,
+            :description,
+            :professionalID,
+            :categoryID,
+            :startDate,
+            :endDate
+        )"
+    );
 
-        $query->execute([
-            ':title' => $title,
-            ':description' => $description,
-            ':professionalID' => $professionalID,
-            ':categoryID' => $categoryID
-        ]);
+    $query->execute([
+        ':title' => $title,
+        ':description' => $description,
+        ':professionalID' => $professionalID,
+        ':categoryID' => $categoryID,
+        ':startDate' => $startDate,
+        ':endDate' => $endDate
+    ]);
 
-        return $this->dbCon->lastInsertId();
-    }
+    return $this->dbCon->lastInsertId();
+}
 
     // Enroll a user in a course
     public function enrollUser($userID, $courseID) {
@@ -146,6 +158,8 @@ class Course {
                 course.description,
                 course.createdAt,
                 course.professionalID,
+                course.startDate,
+                course.endDate,
                 category.name AS categoryName,
                 user.username AS professionalName
             FROM course_enrollment
@@ -175,7 +189,9 @@ class Course {
                 course.title,
                 course.description,
                 course.createdAt,
-                category.name AS categoryName
+                category.name AS categoryName,
+                course.startDate,
+                course.endDate
             FROM course
             INNER JOIN category
                 ON course.categoryID = category.categoryID
@@ -246,28 +262,34 @@ class Course {
 
     // Update a course
     public function updateCourse(
-        $courseID,
-        $title,
-        $description,
-        $categoryID
+      $courseID,
+      $title,
+      $description,
+      $categoryID,
+      $startDate,
+      $endDate
     ) {
 
-        $query = $this->dbCon->prepare(
-            "UPDATE course
-             SET
-                title = :title,
-                description = :description,
-                categoryID = :categoryID
-             WHERE courseID = :courseID"
-        );
+    $query = $this->dbCon->prepare(
+        "UPDATE course
+         SET
+            title = :title,
+            description = :description,
+            categoryID = :categoryID,
+            startDate = :startDate,
+            endDate = :endDate
+         WHERE courseID = :courseID"
+    );
 
-        $query->execute([
-            ':title' => $title,
-            ':description' => $description,
-            ':categoryID' => $categoryID,
-            ':courseID' => $courseID
-        ]);
-    }
+    $query->execute([
+        ':title' => $title,
+        ':description' => $description,
+        ':categoryID' => $categoryID,
+        ':startDate' => $startDate,
+        ':endDate' => $endDate,
+        ':courseID' => $courseID
+    ]);
+}
 
     // Count enrolled learners
     public function getEnrollmentCount($courseID) {
@@ -298,6 +320,8 @@ class Course {
                     course.description,
                     course.createdAt,
                     course.professionalID,
+                    course.startDate,
+                    course.endDate,
                     category.name AS categoryName,
                     user.username AS professionalName
                 FROM course
@@ -337,4 +361,62 @@ class Course {
 
         return $query->fetchAll(PDO::FETCH_ASSOC);
     }
+
+    // Move finished enrolled courses to completed_course
+public function updateCompletedCourses($userID) {
+
+    $query = $this->dbCon->prepare(
+        "INSERT IGNORE INTO completed_course (
+            userID,
+            courseID,
+            completionDate
+        )
+        SELECT
+            course_enrollment.userID,
+            course_enrollment.courseID,
+            course.endDate
+        FROM course_enrollment
+        INNER JOIN course
+            ON course_enrollment.courseID = course.courseID
+        WHERE course_enrollment.userID = :userID
+        AND course.endDate IS NOT NULL
+        AND course.endDate < CURDATE()"
+    );
+
+    $query->execute([
+        ':userID' => $userID
+    ]);
+}
+
+// Get completed courses for a user
+public function getCompletedCourses($userID) {
+
+    $query = $this->dbCon->prepare(
+        "SELECT
+            course.courseID,
+            course.title,
+            course.description,
+            course.startDate,
+            course.endDate,
+            completed_course.completionDate,
+            category.name AS categoryName,
+            user.username AS professionalName
+        FROM completed_course
+        INNER JOIN course
+            ON completed_course.courseID = course.courseID
+        INNER JOIN category
+            ON course.categoryID = category.categoryID
+        INNER JOIN user
+            ON course.professionalID = user.userID
+        WHERE completed_course.userID = :userID
+        ORDER BY completed_course.completionDate DESC"
+    );
+
+    $query->execute([
+        ':userID' => $userID
+    ]);
+
+    return $query->fetchAll(PDO::FETCH_ASSOC);
+}
+
 }

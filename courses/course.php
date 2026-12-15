@@ -210,25 +210,44 @@ function courseText($value) {
                     <?php echo courseText($course['title']); ?>
                 </h2>
 
-                <!-- Course information -->
-                <div class="course-detail-meta">
 
-                    <span>
-                        <strong>Professional:</strong>
-                        <?php echo courseText($course['professionalName']); ?>
-                    </span>
+            <div class="course-detail-meta">
 
-                    <span>
-                        <strong>Created:</strong>
-                        <?php echo courseText($course['createdAt']); ?>
-                    </span>
+                <span>
+                    <strong>Professional:</strong>
+                     <?php echo courseText($course['professionalName']); ?>
+                </span>
 
-                    <span>
-                        <strong>Enrolled:</strong>
-                        <?php echo (int) $enrollmentCount; ?> learners
-                    </span>
+                 <span>
+                    <strong>Start Date:</strong>
+                      <?php
+                       echo !empty($course['startDate'])
+                          ? date('d F Y', strtotime($course['startDate']))
+                          : 'Not set';
+                       ?>
+                   </span>
 
-                </div>
+                   <span>
+                       <strong>End Date:</strong>
+                       <?php
+                           echo !empty($course['endDate'])
+                               ? date('d F Y', strtotime($course['endDate']))
+                               : 'Not set';
+                       ?>
+                   </span>
+
+
+                <span>
+                    <strong>Created:</strong>
+                     <?php echo courseText($course['createdAt']); ?>
+                 </span>
+
+                <span>
+                    <strong>Enrolled:</strong>
+                     <?php echo (int) $enrollmentCount; ?> learners
+                </span>
+
+            </div>
 
                 <!-- Description -->
                 <div class="course-detail-description">

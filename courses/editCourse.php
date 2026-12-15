@@ -1,5 +1,8 @@
 <?php
 
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+
 require_once "../includes/session.php";
 confirm_logged_in();
 
@@ -64,6 +67,8 @@ if (isset($_POST['updateCourse'])) {
     // Get form values
     $title = trim($_POST['title'] ?? '');
     $description = trim($_POST['description'] ?? '');
+    $startDate = $_POST['startDate'] ?? '';
+    $endDate = $_POST['endDate'] ?? '';
 
     $categoryID = filter_input(
         INPUT_POST,
@@ -83,6 +88,15 @@ if (isset($_POST['updateCourse'])) {
     // Validate description
     if (empty($description)) {
         die("Description is required.");
+    }
+
+    // Validate start and end dates
+    if (empty($startDate) || empty($endDate)) {
+        die("Start date and end date are required.");
+    }
+
+    if ($endDate < $startDate) {
+        die("End date cannot be before start date.");
     }
 
     // Validate category
@@ -110,7 +124,9 @@ if (isset($_POST['updateCourse'])) {
         $courseID,
         $title,
         $description,
-        $categoryID
+        $categoryID,
+        $startDate,
+        $endDate,
     );
 
     // Redirect to course details
@@ -288,6 +304,40 @@ function editCourseText($value) {
                         <?php endforeach; ?>
 
                     </select>
+
+                </div>
+
+                <!-- Start Date -->
+                <div class="edit-course-field">
+
+                    <label for="startDate">
+                        Start Date
+                    </label>
+
+                    <input
+                        type="date"
+                        name="startDate"
+                        id="startDate"
+                        value="<?php echo editCourseText($course['startDate']); ?>"
+                        required
+                    >
+
+                </div>
+
+                <!-- End Date -->
+                <div class="edit-course-field">
+
+                    <label for="endDate">
+                        End Date
+                    </label>
+
+                    <input
+                        type="date"
+                        name="endDate"
+                        id="endDate"
+                        value="<?php echo editCourseText($course['endDate']); ?>"
+                        required
+                    >
 
                 </div>
 

@@ -49,6 +49,8 @@ if (isset($_POST['submit'])) {
     // Get form values
     $title = trim($_POST['title'] ?? '');
     $description = trim($_POST['description'] ?? '');
+    $startDate = $_POST['startDate'] ?? '';
+    $endDate = $_POST['endDate'] ?? '';
 
     $categoryID = filter_input(
         INPUT_POST,
@@ -68,6 +70,14 @@ if (isset($_POST['submit'])) {
     // Validate description
     if (empty($description)) {
         die("Description is required.");
+    }
+
+    if (empty($startDate) || empty($endDate)) {
+        die("Start date and end date are required.");
+    }
+
+    if ($endDate < $startDate) {
+        die("End date cannot be before start date.");
     }
 
     // Validate category
@@ -98,7 +108,9 @@ if (isset($_POST['submit'])) {
         $title,
         $description,
         $professionalID,
-        $categoryID
+        $categoryID,
+        $startDate,
+        $endDate
     );
 
     // Redirect to course page
@@ -274,6 +286,38 @@ function createCourseText($value) {
                         <?php endforeach; ?>
 
                     </select>
+
+                </div>
+
+                <!-- Start Date -->
+                <div class="create-course-field">
+
+                    <label for="startDate">
+                        Start Date
+                    </label>
+
+                    <input
+                        type="date"
+                        name="startDate"
+                        id="startDate"
+                        required
+                    >
+
+                </div>
+
+                <!-- End Date -->
+                <div class="create-course-field">
+
+                    <label for="endDate">
+                        End Date
+                    </label>
+
+                    <input
+                        type="date"
+                        name="endDate"
+                        id="endDate"
+                        required
+                    >
 
                 </div>
 
