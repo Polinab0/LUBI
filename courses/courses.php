@@ -70,9 +70,8 @@ foreach ($courses as $course) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LUBI - Courses</title>
 
-<link rel="stylesheet" href="../css/style.css">
-<link rel="stylesheet" href="../css/course.css">
-
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/course.css?v=<?php echo filemtime(__DIR__ . '/../css/course.css'); ?>">
 
 </head>
 
