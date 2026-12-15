@@ -93,9 +93,9 @@ if (isset($_POST['submit'])) {
 
         } else {
 
-            // Register the new user
+             // Register the new user
             try {
-                $userObject->register(
+                $registered = $userObject->register(
                     $userType,
                     $username,
                     $password,
@@ -104,9 +104,13 @@ if (isset($_POST['submit'])) {
                     $bio
                 );
 
-                // Redirect to login
-                header("Location: login.php");
-                exit();
+                // Redirect only after successful registration
+                if ($registered) {
+                    header("Location: login.php");
+                    exit();
+                } else {
+                    $message = "Could not create account. Please check your details or try another email.";
+                }
 
             } catch (PDOException $e) {
                 $message = "Could not create account. Please check your details or try another email.";
