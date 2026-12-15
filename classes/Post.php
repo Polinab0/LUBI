@@ -368,4 +368,25 @@ class Post {
         return $query->fetchAll(PDO::FETCH_ASSOC);
     }
 
+// Update a post as an administrator
+public function adminUpdatePost($postID, $caption) {
+
+    $caption = trim($caption);
+
+    if ($caption === '' || mb_strlen($caption) > 255) {
+        return false;
+    }
+
+    $query = $this->dbCon->prepare(
+        "UPDATE post
+         SET caption = :caption
+         WHERE postID = :postID"
+    );
+
+    $query->bindValue(':caption', $caption);
+    $query->bindValue(':postID', $postID, PDO::PARAM_INT);
+
+    return $query->execute();
+}
+
 }

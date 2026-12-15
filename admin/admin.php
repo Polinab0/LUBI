@@ -88,6 +88,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
+    // Update a post caption as an administrator
+    if (isset($_POST['adminUpdatePost'])) {
+        $postID = filter_input(INPUT_POST, 'postID', FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]);
+        if (!$postID || !$postObject->getPostById($postID)) {
+            die("Invalid post ID.");
+        }
+        if (!isset($_POST['caption']) || !is_string($_POST['caption'])) {
+            die("Invalid caption.");
+        }
+        $caption = trim($_POST['caption']);
+        if ($caption === '' || mb_strlen($caption) > 255) {
+            die("Caption must contain 1 to 255 characters.");
+        }
+        if (!$postObject->adminUpdatePost($postID, $caption)) {
+            die("Could not update post.");
+        }
+    }
+
     // Delete a post
     if (isset($_POST['deletePost'])) {
 
@@ -239,6 +258,17 @@ if (isset($_GET['editUser'])) {
     $editUser = $editUserID ? $userObject->getUserById($editUserID) : false;
     if (!$editUser || $editUser['userType'] === 'admin') {
         die("Invalid user or protected admin account.");
+    }
+}
+
+// Get the post selected for editing
+$editPost = false;
+if (isset($_GET['editPost'])) {
+    $editPostID = filter_input(INPUT_GET, 'editPost', FILTER_VALIDATE_INT,
+        ['options' => ['min_range' => 1]]);
+    $editPost = $editPostID ? $postObject->getPostById($editPostID) : false;
+    if (!$editPost) {
+        die("Invalid post ID.");
     }
 }
 
@@ -673,6 +703,20 @@ function adminText($value) {
                 Manage <span class="serif">Posts.</span>
             </h2>
 
+            <?php if ($editPost): ?>
+                <div id="edit-post">
+                    <h3>Edit post: <?php echo adminText($editPost['username']); ?></h3>
+                    <form method="POST" action="admin.php" style="display:grid;gap:12px;max-width:700px;margin:20px 0;">
+                        <input type="hidden" name="csrf_token" value="<?php echo adminText(csrf_token()); ?>">
+                        <input type="hidden" name="postID" value="<?php echo (int) $editPost['postID']; ?>">
+                        <label for="editCaption">Caption</label>
+                        <textarea id="editCaption" name="caption" rows="4" maxlength="255" required><?php echo adminText($editPost['caption']); ?></textarea>
+                        <button type="submit" name="adminUpdatePost" class="admin-btn admin-btn-secondary">Save post</button>
+                        <a href="admin.php" class="admin-btn admin-btn-secondary">Cancel</a>
+                    </form>
+                </div>
+            <?php endif; ?>
+
             <div class="admin-table-wrapper">
 
                 <table class="admin-table">
@@ -724,6 +768,8 @@ function adminText($value) {
                                         >
                                             View Post
                                         </a>
+
+                                        <a href="admin.php?editPost=<?php echo (int) $post['postID']; ?>#edit-post" class="admin-btn admin-btn-secondary">Edit Post</a>
 
                                         <form action="admin.php" method="POST">
 
