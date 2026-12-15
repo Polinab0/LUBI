@@ -1,3 +1,4 @@
+
 <?php
 
 // Include the session functions
@@ -12,26 +13,21 @@ require_once "../dbcon.php";
 // Include the Post class
 require_once "../classes/Post.php";
 
-// Create the Database object
+// Create the database connection
 $database = new Database();
-
-// Create the PDO connection
 $dbCon = $database->connect();
 
 // Create a Post object
 $postObject = new Post($dbCon);
 
-// Get all categories from the database
+// Get all categories
 $categoryQuery = $dbCon->prepare(
     "SELECT * FROM category"
 );
-
 $categoryQuery->execute();
-
 $categories = $categoryQuery->fetchAll(PDO::FETCH_ASSOC);
 
-// Generate a one-time submission token when opening the form.
-// This is separate from the CSRF token.
+// Generate a one-time token when opening the form
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     $_SESSION['post_submission_token'] = bin2hex(random_bytes(32));
 }
@@ -47,7 +43,7 @@ if (isset($_POST['submit'])) {
         die("Please wait a few seconds before creating another post.");
     }
 
-    // Check the CSRF token
+    // Check CSRF token
     if (
         !isset($_POST['csrf_token']) ||
         !verify_csrf_token($_POST['csrf_token'])
@@ -55,7 +51,7 @@ if (isset($_POST['submit'])) {
         die("Invalid CSRF token.");
     }
 
-    // Check the one-time submission token
+    // Check one-time submission token
     $submittedToken = $_POST['post_submission_token'] ?? '';
     $savedToken = $_SESSION['post_submission_token'] ?? '';
 
@@ -77,148 +73,235 @@ if (isset($_POST['submit'])) {
 
     $caption = trim($_POST['caption'] ?? '');
 
-    // Check if category ID is valid
-    if ($categoryID === false || $categoryID === null) {
+    // Validate category
+    if (
+        $categoryID === false ||
+        $categoryID === null
+    ) {
         die("Invalid category.");
     }
 
-    // Check if caption is empty
-    if (empty($caption)) {
+    // Validate caption
+    if ($caption === '') {
         die("Caption is required.");
     }
 
-    // Get the logged in user ID from the session
+    if (strlen($caption) > 255) {
+        die("Caption cannot exceed 255 characters.");
+    }
+
+    // Check that the category exists
+    $checkCategory = $dbCon->prepare(
+        "SELECT categoryID
+         FROM category
+         WHERE categoryID = :categoryID"
+    );
+
+    $checkCategory->execute([
+        ':categoryID' => $categoryID
+    ]);
+
+    if (!$checkCategory->fetch(PDO::FETCH_ASSOC)) {
+        die("Category does not exist.");
+    }
+
+    // Get the logged in user
     $userID = $_SESSION['userID'];
 
-    // Track only a file successfully uploaded by this request
+    // Track uploaded file for cleanup if needed
     $uploadedFilePath = null;
 
     try {
 
-        // Start the transaction
-        $dbCon->beginTransaction();
+        // Check if an image was selected
+        if (!isset($_FILES['image'])) {
+            throw new Exception("Please select an image.");
+        }
 
-        // Create the new post
+        // Check for upload errors
+        if ($_FILES['image']['error'] !== UPLOAD_ERR_OK) {
+            throw new Exception(
+                "Image upload failed. Please try again."
+            );
+        }
+
+        // Get uploaded file information
+        $tempName = $_FILES['image']['tmp_name'];
+        $fileSize = $_FILES['image']['size'];
+
+        // Check the uploaded file
+        if (!is_uploaded_file($tempName)) {
+            throw new Exception("Invalid image upload.");
+        }
+
+        // Maximum file size: 5 MB
+        $maxFileSize = 5 * 1024 * 1024;
+
+        if ($fileSize > $maxFileSize) {
+            throw new Exception("Image file is too large.");
+        }
+
+        // Check real MIME type
+        $fileInfo = finfo_open(FILEINFO_MIME_TYPE);
+
+        if ($fileInfo === false) {
+            throw new Exception("Could not check image type.");
+        }
+
+        $realFileType = finfo_file($fileInfo, $tempName);
+        finfo_close($fileInfo);
+
+        // Allowed image types
+        $allowedTypes = [
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            'image/webp' => 'webp'
+        ];
+
+        if (!isset($allowedTypes[$realFileType])) {
+            throw new Exception(
+                "Only JPEG, PNG and WebP images are allowed."
+            );
+        }
+
+        // Check image validity and dimensions
+        $imageInfo = getimagesize($tempName);
+
+        if ($imageInfo === false) {
+            throw new Exception(
+                "Uploaded file is not a valid image."
+            );
+        }
+
+        $imageWidth = $imageInfo[0];
+        $imageHeight = $imageInfo[1];
+
+        // Limit extreme dimensions to avoid exhausting server memory
+        if ($imageWidth < 1 || $imageHeight < 1 ||
+            $imageWidth > 8000 || $imageHeight > 8000 ||
+            $imageWidth * $imageHeight > 24000000) {
+            throw new Exception("Image dimensions are not supported.");
+        }
+
+        // GD is needed to resize and compress images
+        if (!extension_loaded('gd')) {
+            throw new Exception("Image processing is unavailable on this server.");
+        }
+
+        // Load the image according to its real file type
+        if ($realFileType === 'image/jpeg' && function_exists('imagecreatefromjpeg')) {
+            $sourceImage = @imagecreatefromjpeg($tempName);
+        } elseif ($realFileType === 'image/png' && function_exists('imagecreatefrompng')) {
+            $sourceImage = @imagecreatefrompng($tempName);
+        } elseif ($realFileType === 'image/webp' && function_exists('imagecreatefromwebp')) {
+            $sourceImage = @imagecreatefromwebp($tempName);
+        } else {
+            throw new Exception("This image format is not supported by the server.");
+        }
+
+        if ($sourceImage === false) {
+            throw new Exception("Could not open the uploaded image.");
+        }
+
+        // Resize only if larger than 1600 pixels, keeping proportions
+        $maxDimension = 1600;
+        $scale = min(1, $maxDimension / max($imageWidth, $imageHeight));
+        $newWidth = max(1, (int) round($imageWidth * $scale));
+        $newHeight = max(1, (int) round($imageHeight * $scale));
+
+        $optimizedImage = imagecreatetruecolor($newWidth, $newHeight);
+        if ($optimizedImage === false) {
+            imagedestroy($sourceImage);
+            throw new Exception("Could not process the image.");
+        }
+
+        // Keep transparent backgrounds for PNG and WebP
+        if ($realFileType !== 'image/jpeg') {
+            imagealphablending($optimizedImage, false);
+            imagesavealpha($optimizedImage, true);
+            $transparent = imagecolorallocatealpha($optimizedImage, 0, 0, 0, 127);
+            imagefill($optimizedImage, 0, 0, $transparent);
+        }
+
+        $resized = imagecopyresampled(
+            $optimizedImage, $sourceImage,
+            0, 0, 0, 0,
+            $newWidth, $newHeight, $imageWidth, $imageHeight
+        );
+        imagedestroy($sourceImage);
+
+        if (!$resized) {
+            imagedestroy($optimizedImage);
+            throw new Exception("Could not resize the image.");
+        }
+
+        // Save an optimized file with a random filename
+        $newFileName = bin2hex(random_bytes(16))
+            . "." . $allowedTypes[$realFileType];
+        $uploadPath = "../uploads/" . $newFileName;
+        $databasePath = "uploads/" . $newFileName;
+
+        // Remember the path so failed requests can clean up the file
+        $uploadedFilePath = $uploadPath;
+
+        if ($realFileType === 'image/jpeg') {
+            $saved = imagejpeg($optimizedImage, $uploadPath, 82);
+        } elseif ($realFileType === 'image/png') {
+            $saved = imagepng($optimizedImage, $uploadPath, 7);
+        } else {
+            $saved = function_exists('imagewebp')
+                && imagewebp($optimizedImage, $uploadPath, 82);
+        }
+        imagedestroy($optimizedImage);
+
+        if (!$saved || !is_file($uploadPath) || filesize($uploadPath) === 0) {
+            throw new Exception("Could not save the optimized image.");
+        }
+
+        // Create the post and its media record together
+        $dbCon->beginTransaction();
         $postID = $postObject->createPost(
             $userID,
             $categoryID,
             $caption
         );
 
-        // Check if an image was uploaded
-        if (
-            isset($_FILES['image']) &&
-            $_FILES['image']['error'] == 0
-        ) {
-
-            // Get uploaded file information
-            $tempName = $_FILES['image']['tmp_name'];
-
-            // Get uploaded file size
-            $fileSize = $_FILES['image']['size'];
-
-            // Maximum file size: 5 MB
-            $maxFileSize = 5 * 1024 * 1024;
-
-            if ($fileSize > $maxFileSize) {
-                throw new Exception("Image file is too large.");
-            }
-
-            // Check the real MIME type
-            $fileInfo = finfo_open(FILEINFO_MIME_TYPE);
-            $realFileType = finfo_file($fileInfo, $tempName);
-            finfo_close($fileInfo);
-
-            // Allowed image types
-            $allowedTypes = [
-                'image/jpeg' => 'jpg',
-                'image/png' => 'png',
-                'image/webp' => 'webp'
-            ];
-
-            if (!isset($allowedTypes[$realFileType])) {
-                throw new Exception(
-                    "Only JPEG, PNG and WebP images are allowed."
-                );
-            }
-
-            // Get image dimensions
-            $imageInfo = getimagesize($tempName);
-
-            if ($imageInfo === false) {
-                throw new Exception(
-                    "Uploaded file is not a valid image."
-                );
-            }
-
-            $imageWidth = $imageInfo[0];
-            $imageHeight = $imageInfo[1];
-
-            // Maximum image dimensions
-            $maxWidth = 4200;
-            $maxHeight = 4200;
-
-            if (
-                $imageWidth > $maxWidth ||
-                $imageHeight > $maxHeight
-            ) {
-                throw new Exception(
-                    "Image dimensions are too large."
-                );
-            }
-
-            // Create a unique filename
-            $newFileName = bin2hex(random_bytes(16))
-                . "." . $allowedTypes[$realFileType];
-
-            // Create the upload paths
-             $uploadPath = "../uploads/" . $newFileName;
-             $databasePath = "uploads/" . $newFileName;
-
-            // Move the uploaded file
-            if (move_uploaded_file($tempName, $uploadPath)) {
-                $uploadedFilePath = $uploadPath;
-
-                // Save media information in the database
-                if (!$postObject->addMedia(
-                    $postID,
-                    $databasePath,
-                    $realFileType
-                )) {
-                    throw new Exception("Could not save image information.");
-                }
-                // Save the transaction
-                $dbCon->commit();
-
-                // Invalidate the one-time token after success
-                unset($_SESSION['post_submission_token']);
-
-                // Save the time of the last created post
-                $_SESSION['last_post_time'] = time();
-
-                // Redirect to the created post
-                header("Location: post.php?postID=" . $postID);
-                exit();
-
-            } else {
-
-                throw new Exception("Image upload failed.");
-            }
-
-        } else {
-
-            throw new Exception("No image was uploaded.");
+        // Save media information
+        if (!$postObject->addMedia(
+            $postID,
+            $databasePath,
+            $realFileType
+        )) {
+            throw new Exception(
+                "Could not save image information."
+            );
         }
+
+        // Save database changes
+        $dbCon->commit();
+
+        // Invalidate one-time token
+        unset($_SESSION['post_submission_token']);
+
+        // Save last post time
+        $_SESSION['last_post_time'] = time();
+
+        // Redirect to created post
+        header("Location: post.php?postID=" . $postID);
+        exit();
 
     } catch (Exception $error) {
 
-        // Undo database changes if something failed
+        // Undo database changes
         if ($dbCon->inTransaction()) {
             $dbCon->rollBack();
         }
 
-        // Remove only the image uploaded by this failed request
-        if ($uploadedFilePath !== null && is_file($uploadedFilePath)) {
+        // Remove uploaded image if the request failed
+        if (
+            $uploadedFilePath !== null &&
+            is_file($uploadedFilePath)
+        ) {
             unlink($uploadedFilePath);
         }
 
@@ -253,8 +336,6 @@ function createPostText($value) {
         href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
         rel="stylesheet"
     >
-
-
 </head>
 
 <body>
@@ -271,7 +352,6 @@ function createPostText($value) {
             <a href="../index.php">Home</a>
             <a href="../profile/saved.php">Saved Posts</a>
             <a href="../profile/profile.php">My Profile</a>
-
 
             <?php if (
                 isset($_SESSION['userType']) &&
@@ -338,14 +418,14 @@ function createPostText($value) {
                 enctype="multipart/form-data"
             >
 
-                <!-- Existing CSRF protection -->
+                <!-- CSRF protection -->
                 <input
                     type="hidden"
                     name="csrf_token"
                     value="<?php echo createPostText(csrf_token()); ?>"
                 >
 
-                <!-- New one-time post submission token -->
+                <!-- One-time submission token -->
                 <input
                     type="hidden"
                     name="post_submission_token"
@@ -389,6 +469,7 @@ function createPostText($value) {
                     <textarea
                         name="caption"
                         id="caption"
+                        maxlength="255"
                         placeholder="Tell the community about your post..."
                         required
                     ><?php echo createPostText($_POST['caption'] ?? ''); ?></textarea>
