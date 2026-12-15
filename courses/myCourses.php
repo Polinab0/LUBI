@@ -18,6 +18,8 @@ class Course {
                 course.title,
                 course.description,
                 course.createdAt,
+                course.startDate,
+                course.endDate,
                 course.professionalID,
                 category.name AS categoryName,
                 user.username AS professionalName
@@ -43,6 +45,8 @@ class Course {
                 course.title,
                 course.description,
                 course.createdAt,
+                course.startDate,
+                course.endDate,
                 course.professionalID,
                 category.name AS categoryName,
                 user.username AS professionalName
@@ -145,6 +149,8 @@ class Course {
                 course.title,
                 course.description,
                 course.createdAt,
+                course.startDate,
+                course.endDate,
                 course.professionalID,
                 category.name AS categoryName,
                 user.username AS professionalName
@@ -175,6 +181,8 @@ class Course {
                 course.title,
                 course.description,
                 course.createdAt,
+                course.startDate,
+                course.endDate,
                 category.name AS categoryName,
                 user.username AS professionalName
             FROM course
@@ -300,6 +308,8 @@ class Course {
                     course.title,
                     course.description,
                     course.createdAt,
+                    course.startDate,
+                    course.endDate,
                     course.professionalID,
                     category.name AS categoryName,
                     user.username AS professionalName
@@ -341,6 +351,35 @@ class Course {
         return $query->fetchAll(PDO::FETCH_ASSOC);
     }
 }
+
+
+    // Include session functions
+    require_once "../includes/session.php";
+    confirm_logged_in();
+
+    // Connect to database
+    require_once "../dbcon.php";
+
+     $database = new Database();
+     $dbCon = $database->connect();
+
+     $courseObject = new Course($dbCon);
+
+     $userID = $_SESSION['userID'];
+     $userType = $_SESSION['userType'] ?? '';
+
+// Get courses depending on user role
+$courses = [];
+
+if ($userType === 'learner') {
+    $courses = $courseObject->getCoursesByUser($userID);
+} elseif ($userType === 'professional') {
+    $courses = $courseObject->getCoursesByProfessional($userID);
+} elseif ($userType === 'admin') {
+    $courses = $courseObject->getAllCourses();
+}
+
+
 
 // Escape text safely
 function myCourseText($value) {
@@ -470,6 +509,16 @@ function myCourseText($value) {
                         <p class="my-course-professional">
                             <strong>Professional:</strong>
                             <?php echo myCourseText($course['professionalName']); ?>
+                        </p>
+                        <!-- Course dates -->
+                        <p class="my-course-dates">
+                            <strong>Start date:</strong>
+                            <?php echo myCourseText($course['startDate'] ?? 'Not specified'); ?>
+                        </p>
+
+                        <p class="my-course-dates">
+                            <strong>End date:</strong>
+                            <?php echo myCourseText($course['endDate'] ?? 'Not specified'); ?>
                         </p>
 
                         <!-- Description -->
