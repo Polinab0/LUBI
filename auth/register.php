@@ -1,14 +1,13 @@
-
 <?php
 
-// Include the database connection
-require_once "../dbcon.php";
-
 // Include the session functions
-require_once "../includes/session.php";
+require_once __DIR__ . "/../includes/session.php";
+
+// Include the database connection
+require_once __DIR__ . "/../dbcon.php";
 
 // Include the User class
-require_once "../classes/User.php";
+require_once __DIR__ . "/../classes/User.php";
 
 // Create the Database object
 $database = new Database();
